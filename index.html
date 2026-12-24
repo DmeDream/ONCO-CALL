@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ONCO CALL — Ped 5 Suandok Hospital (Connected to Google Sheet)</title>
+  <title>ONCO CALL v3 — Ped 5 Suandok Hospital (สำหรับผู้ป่วยและผู้ปกครอง)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +30,6 @@
             softblue: {
               50: '#f1f5fe',
               100: '#e0e7ff',
-              200: '#c7d2fe',
             }
           }
         }
@@ -46,7 +45,6 @@
     .dot-green { background-color: #16a34a; }
     .dot-yellow { background-color: #eab308; }
     .dot-red { background-color: #dc2626; }
-    .dot-grey { background-color: #94a3b8; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -55,8 +53,8 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 9999px;
       background: #db2777;
       border: 3px solid #ffffff;
@@ -67,139 +65,104 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- Top Global Mode Switcher -->
+  <!-- Top Bar (Patient Only — NO Nurse Switcher) -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-pink-100 shadow-sm">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+    <div class="max-w-md mx-auto px-3 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-onco-400 to-onco-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
           OC
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-base text-slate-900 leading-tight truncate">ONCO CALL <span class="text-[11px] font-semibold bg-onco-100 text-onco-700 px-1.5 py-0.5 rounded-full ml-1">v2.0</span></div>
+          <div class="font-bold text-sm text-slate-900 leading-tight truncate">ONCO CALL <span class="text-[10px] font-semibold bg-onco-100 text-onco-700 px-1.5 py-0.5 rounded-full ml-1">v3</span></div>
           <div class="text-[11px] text-slate-500 leading-tight truncate">Ped 5 Suandok Hospital</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="sheet-settings-btn" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center gap-1 transition" title="ตั้งค่าเชื่อมต่อ Google Sheet">
-          <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span class="hidden sm:inline">Google Sheet</span>
-        </button>
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
-        <button id="mode-patient-btn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
-          ฝั่งผู้ป่วย
-        </button>
-        <button id="mode-nurse-btn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
-          ฝั่งพยาบาล
-        </button>
-        </div>
-      </div>
+      <button id="sheet-settings-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center gap-1.5 transition shrink-0" title="ตั้งค่าเชื่อมต่อ Google Sheet">
+        <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span>เชื่อมต่อชีต</span>
+      </button>
     </div>
   </header>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4"></div>
 
-  <!-- Main Workspace -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+  <!-- Main Patient Mobile Shell -->
+  <main class="max-w-md mx-auto px-3 py-4">
+    <div class="bg-white rounded-[28px] shadow-xl border border-pink-100 overflow-hidden min-h-[710px] flex flex-col">
 
-    <!-- ==================== PATIENT APP CONTAINER (Mobile-first LINE Web) ==================== -->
-    <section id="patient-shell" class="max-w-md mx-auto">
-      <div class="bg-white rounded-[28px] shadow-xl border border-pink-100 overflow-hidden min-h-[700px] flex flex-col">
-
-        <!-- LINE OA Style Header -->
-        <div class="bg-gradient-to-r from-onco-400 via-pink-400 to-onco-500 text-white px-4 py-3.5 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <button id="patient-back-btn" class="hidden w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition" title="กลับเมนูหลัก">
-              <i data-lucide="chevron-left" class="w-5 h-5"></i>
-            </button>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-                <span class="font-bold text-sm sm:text-base truncate">Ped 5 Suandok Hospital</span>
-              </div>
-              <div id="patient-header-sub" class="text-[11px] text-pink-50 truncate">เชื่อมต่อถึงใจ ห่วงใยทุกเวลา</div>
+      <!-- LINE OA Style Header -->
+      <div class="bg-gradient-to-r from-onco-400 via-pink-400 to-onco-500 text-white px-4 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="patient-back-btn" class="hidden w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition" title="กลับเมนูหลัก">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+              <span class="font-bold text-sm truncate">Ped 5 Suandok Hospital</span>
             </div>
+            <div id="patient-header-sub" class="text-[11px] text-pink-50 truncate">ใช้ได้ตั้งแต่ Admit • เชื่อมต่อถึงใจ ห่วงใยทุกเวลา</div>
           </div>
-
-          <button id="patient-profile-pill" class="hidden items-center gap-1.5 bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-semibold transition shrink-0">
-            <span id="header-avatar" class="w-5 h-5 rounded-full bg-white text-onco-600 flex items-center justify-center text-[10px] font-bold overflow-hidden">T</span>
-            <span id="header-code">T012</span>
-          </button>
         </div>
 
-        <!-- Dynamic Patient Route Content -->
-        <div id="patient-view-body" class="flex-1 p-4 sm:p-5 bg-slate-50/50 overflow-y-auto"></div>
-
-        <!-- Bottom LINE-like Quick Nav (shown when logged in) -->
-        <nav id="patient-bottom-nav" class="hidden bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around">
-          <button data-route="home" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
-            <i data-lucide="home" class="w-4 h-4"></i>
-            <span>หน้าหลัก</span>
-          </button>
-          <button data-route="symptoms" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
-            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-            <span>ประเมินอาการ</span>
-          </button>
-          <button data-route="medications" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
-            <i data-lucide="pill" class="w-4 h-4"></i>
-            <span>ยา/นัดหมาย</span>
-          </button>
-          <button data-route="health-check" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
-            <i data-lucide="heart-pulse" class="w-4 h-4"></i>
-            <span>สุขภาพ</span>
-          </button>
-          <a href="tel:053935885" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold text-red-600">
-            <i data-lucide="phone-call" class="w-4 h-4"></i>
-            <span>ฉุกเฉิน</span>
-          </a>
-        </nav>
-      </div>
-    </section>
-
-    <!-- ==================== NURSE / ADMIN DASHBOARD CONTAINER ==================== -->
-    <section id="nurse-shell" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900">ระบบติดตามผู้ป่วยเด็กหลังกลับบ้าน (ONCO CALL Dashboard)</h1>
-          <p class="text-xs sm:text-sm text-slate-500">ข้อมูลอัปเดตเชื่อมโยงจากฝั่งผู้ป่วยแบบเรียลไทม์ (ไม่เปิดเผยชื่อ–สกุล หรือ HN)</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="nurse-tab-dashboard" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</span>
-          </button>
-          <button id="nurse-tab-form" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="user-plus" class="w-4 h-4"></i> กรอกข้อมูลก่อน D/C</span>
-          </button>
-        </div>
+        <button id="patient-profile-pill" class="hidden items-center gap-1.5 bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-semibold transition shrink-0">
+          <span id="header-avatar" class="w-5 h-5 rounded-full bg-white text-onco-600 flex items-center justify-center text-[10px] font-bold overflow-hidden">T</span>
+          <span id="header-code">T012</span>
+        </button>
       </div>
 
-      <div id="nurse-view-body" class="space-y-5"></div>
-    </section>
+      <!-- Dynamic Patient View -->
+      <div id="patient-view-body" class="flex-1 p-4 bg-slate-50/50 overflow-y-auto"></div>
 
+      <!-- Bottom Quick Nav -->
+      <nav id="patient-bottom-nav" class="hidden bg-white border-t border-slate-200 px-1.5 py-2 flex items-center justify-around">
+        <button data-route="home" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>หน้าหลัก</span>
+        </button>
+        <button data-route="symptoms" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>ประเมิน</span>
+        </button>
+        <button data-route="chemo" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+          <span>ยาเคมี</span>
+        </button>
+        <button data-route="chatbot" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
+          <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+          <span>ถาม-ตอบ</span>
+        </button>
+        <a href="tel:053935885" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold text-red-600">
+          <i data-lucide="phone-call" class="w-4 h-4"></i>
+          <span>ฉุกเฉิน</span>
+        </a>
+      </nav>
+    </div>
   </main>
 
-  <!-- Modal for Patient Detail / Emergency / Info -->
+  <!-- In-page Modal -->
   <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-100 fade-in">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-100 fade-in">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
-        <h3 id="modal-title" class="font-bold text-slate-900 text-base">รายละเอียด</h3>
+        <h3 id="modal-title" class="font-bold text-slate-900 text-sm sm:text-base">รายละเอียด</h3>
         <button id="modal-close-btn" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="modal-content" class="p-5 text-sm text-slate-700 space-y-4"></div>
+      <div id="modal-content" class="p-4 sm:p-5 text-sm text-slate-700 space-y-3"></div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. INITIAL MOCK DATA (Grounded in Draft PDF: Pages 1–9)
+    // 1. CONFIGURATION & GOOGLE SHEET SYNC
     // =========================================================================
-    const STORAGE_KEY = 'onco_call_v1_state';
+    const STORAGE_KEY = 'onco_call_v3_patient_state';
     const SHEET_URL_KEY = 'onco_call_apps_script_url';
-    // วาง Web App URL (/exec) จาก Google Apps Script ตรงนี้ก่อนอัปขึ้น GitHub Pages ได้เลย
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGDkwJwSIs_6mNqi_bI3pPtsENk4AHU95AYfXFl0PM11oelqWOHYpFf0HmPfagGp3UMg/exec';
+    // วาง Web App URL (/exec) จาก Google Apps Script ตรงนี้ก่อนอัปขึ้น GitHub Pages
+    const APPS_SCRIPT_URL = '';
 
     function getSheetUrl() {
       if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://')) return APPS_SCRIPT_URL.trim();
@@ -209,8 +172,7 @@
     function updateSheetDot() {
       const dot = document.getElementById('sheet-status-dot');
       if (!dot) return;
-      const connected = Boolean(getSheetUrl());
-      dot.className = 'w-2 h-2 rounded-full ' + (connected ? 'bg-emerald-500' : 'bg-slate-400');
+      dot.className = 'w-2 h-2 rounded-full ' + (getSheetUrl() ? 'bg-emerald-500' : 'bg-slate-400');
     }
 
     async function syncToSheet(payload) {
@@ -224,276 +186,210 @@
         });
         const data = await res.json();
         if (data && data.ok) {
-          showToast('ซิงก์ข้อมูลเข้า Google Sheet แล้ว', 'success');
-          return true;
-        }
-        return false;
-      } catch (err) {
-        showToast('บันทึกในเครื่องแล้ว (ยังเชื่อมต่อ Google Sheet ไม่สำเร็จ)', 'warning');
-        return false;
-      }
-    }
-
-    async function fetchPatientsFromSheet(silent = false) {
-      const url = getSheetUrl();
-      if (!url) {
-        if (!silent) showToast('ยังไม่ได้ใส่ลิงก์ Apps Script Web App', 'warning');
-        return false;
-      }
-      try {
-        const res = await fetch(url + '?action=get_patients');
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.patients) && data.patients.length) {
-          state.patients = data.patients.map(p => ({
-            ...p,
-            latestSymptom: p.latestSymptom || null,
-            latestMedLog: p.latestMedLog || null,
-            readiness: p.readiness || null,
-            wellness: p.wellness || {},
-          }));
-          saveState();
-          renderApp();
-          if (!silent) showToast(`ดึงข้อมูลล่าสุด ${data.patients.length} รายจาก Google Sheet แล้ว`, 'success');
+          showToast('บันทึกเข้า Google Sheet แล้ว', 'success');
           return true;
         }
       } catch (err) {
-        if (!silent) showToast('ดึงข้อมูลจาก Google Sheet ไม่สำเร็จ ตรวจสอบสิทธิ์ Anyone', 'danger');
+        showToast('บันทึกในเครื่องแล้ว (รอซิงก์ Google Sheet)', 'warning');
       }
       return false;
     }
 
+    // =========================================================================
+    // 2. DATA (Grounded in Feedback v3 — Pending items clearly marked)
+    // =========================================================================
+    // 3 กลุ่มโรคหลักตาม Feedback อาจารย์ (#1)
     const DISEASES = [
       {
-        id: 'all',
-        name: 'ALL',
-        group: 'Leukemia (มะเร็งเม็ดเลือดขาวเฉียบพลัน)',
-        duration: '3:28',
+        id: 'leukemia',
+        name: 'Leukemia (มะเร็งเม็ดเลือดขาว)',
+        short: 'Leukemia (ALL / AML)',
+        protocolName: 'ALL Standard — Induction phase (ตัวอย่างรอคอนเฟิร์ม Protocol จริง)',
         color: 'bg-rose-100 text-rose-700',
-        summary: 'เรียนรู้กลไกการเกิดโรค อาการสำคัญที่ต้องสังเกต และแผนการให้ยาเคมีบำบัดในแต่ละระยะ',
-        points: ['ความหมาย: เซลล์เม็ดเลือดขาวตัวอ่อนแบ่งตัวผิดปกติในไขกระดูก', 'อาการ: ซีด มีไข้ จุดเลือดออก ปวดกระดูก', 'แนวทางการรักษา: ยาเคมีบำบัดตามระยะ (Induction → Maintenance)'],
-        question: 'ข้อใดเป็นอาการสำคัญที่ควรรีบติดต่อโรงพยาบาลในผู้ป่วย ALL?',
-        options: ['มีไข้สูง หนาวสั่น หรือเลือดออกผิดปกติ', 'ผมร่วงเล็กน้อยหลังให้ยา'],
-        correct: 0
-      },
-      {
-        id: 'aml',
-        name: 'AML',
-        group: 'Leukemia (มะเร็งเม็ดเลือดขาวชนิดไมอิลอยด์)',
-        duration: '2:18',
-        color: 'bg-pink-100 text-pink-700',
-        summary: 'ทำความเข้าใจโรค AML การป้องกันการติดเชื้อระหว่างเม็ดเลือดขาวต่ำ และความสำคัญของการติดตามผลเลือด',
-        points: ['ความหมาย: ความผิดปกติของเซลล์เม็ดเลือดขาวสายไมอิลอยด์', 'อาการ: อ่อนเพลีย เหนื่อยง่าย ฟกช้ำง่าย', 'การดูแล: เฝ้าระวังไข้และการติดเชื้ออย่างใกล้ชิด'],
-        question: 'เหตุใดผู้ป่วย AML จึงต้องระมัดระวังเรื่องความสะอาดอาหารเป็นพิเศษ?',
-        options: ['เพราะเสี่ยงติดเชื้อได้ง่ายเมื่อเม็ดเลือดขาวต่ำ', 'เพื่อเพิ่มความหวานให้อาหาร'],
-        correct: 0
+        videoStatus: 'รอใส่ลิงก์วิดีโอจากอาจารย์/ทีม',
+        points: [
+          'ความหมาย: เซลล์เม็ดเลือดขาวตัวอ่อนแบ่งตัวผิดปกติในไขกระดูก',
+          'อาการสำคัญ: ซีด มีไข้ จุดเลือดออกตามตัว ปวดกระดูก',
+          'แนวทางการรักษา: ยาเคมีบำบัดตามระยะ (Induction phase และระยะต่อเนื่อง)'
+        ],
+        quiz: [
+          { q: 'ถ้าเด็กที่เป็น Leukemia มีไข้ ≥ 38.0°C หรือหนาวสั่น ควรรอดูอาการที่บ้านก่อน', answer: false, explain: 'ควรรีบติดต่อหอผู้ป่วย 053 935 885 หรือไป รพ.ทันที เพราะเสี่ยงภาวะติดเชื้อรุนแรง' },
+          { q: 'การล้างมือบ่อยๆ และสวมหน้ากากอนามัยช่วยลดความเสี่ยงติดเชื้อได้', answer: true, explain: 'ถูกต้อง! โดยเฉพาะช่วงเม็ดเลือดขาวต่ำหลังได้รับยาเคมีบำบัด' }
+        ],
+        meds: [
+          {
+            name: 'Prednisolone (Pred)',
+            role: 'ยาในกลุ่มสเตียรอยด์ ช่วยทำลายเซลล์มะเร็งเม็ดเลือดขาวในระยะเริ่มต้น',
+            se: 'อยากอาหารมากขึ้น หงุดหงิด/นอนไม่หลับ น้ำตาลในเลือดสูง กระเพาะระคายเคือง',
+            photoNote: 'รอรูปถ่ายยาจริงจากวอร์ดกุมาร 5'
+          },
+          {
+            name: 'Methotrexate (MTX)',
+            role: 'ยาเคมีบำบัดยับยั้งการแบ่งตัวของเซลล์มะเร็ง และป้องกันการลุกลามเข้าสู่ระบบประสาท',
+            se: 'แผลในช่องปาก คลื่นไส้ อ่อนเพลีย เม็ดเลือดต่ำ',
+            photoNote: 'รอรูปถ่ายยาจริงจากวอร์ดกุมาร 5'
+          },
+          {
+            name: 'Vincristine / ยาอื่นๆ ตาม Protocol',
+            role: 'รอกรอกรายการยาครบชุดตาม Protocol ALL Induction phase จากอาจารย์',
+            se: 'รอข้อมูลยืนยันจากเอกสาร Protocol',
+            photoNote: 'รอรูปถ่ายยาจริงจากวอร์ดกุมาร 5'
+          }
+        ]
       },
       {
         id: 'neuroblastoma',
         name: 'Neuroblastoma',
-        group: 'มะเร็งระบบประสาทซิมพาเทติก',
-        duration: '4:11',
+        short: 'Neuroblastoma',
+        protocolName: 'Neuroblastoma Induction (ตัวอย่างรอคอนเฟิร์ม Protocol จริง)',
         color: 'bg-indigo-100 text-indigo-700',
-        summary: 'ความรู้เบื้องต้นเกี่ยวกับก้อนมะเร็งที่พบบ่อยในเด็กเล็ก แนวทางการรักษาและสัญญาณเตือนหลังกลับบ้าน',
-        points: ['สาเหตุ/ตำแหน่ง: พบบ่อยบริเวณต่อมหมวกไตหรือช่องท้อง', 'อาการ: คลำพบก้อนที่ท้อง ท้องอืด ปวดเมื่อย', 'แนวทางการรักษา: ผ่าตัด ยาเคมีบำบัด หรือรังสีรักษาตามระยะโรค'],
-        question: 'การติดตามอาการที่บ้านหลังกลับจาก รพ. ช่วยทีมแพทย์ได้อย่างไร?',
-        options: ['ตรวจพบภาวะแทรกซ้อนได้เร็วและปรับการดูแลทันเวลา', 'ไม่ต้องกลับมาพบแพทย์ตามนัด'],
-        correct: 0
+        videoStatus: 'รอใส่ลิงก์วิดีโอจากอาจารย์/ทีม',
+        points: [
+          'ความหมาย: มะเร็งของเซลล์ระบบประสาท พบบ่อยในเด็กเล็ก',
+          'อาการสำคัญ: คลำพบก้อนที่ท้อง ท้องอืด อ่อนเพลีย ปวดกระดูก',
+          'แนวทางการรักษา: ยาเคมีบำบัด การผ่าตัด และแนวทางเสริมตามระยะโรค'
+        ],
+        quiz: [
+          { q: 'ผู้ปกครองสามารถประเมินอาการคลื่นไส้และความปวดผ่านเว็บได้ทุกวันเพื่อช่วยให้ทีมพยาบาลติดตามทัน', answer: true, explain: 'ถูกต้อง! ข้อมูลจะช่วยให้พยาบาลวางแผนดูแลได้ไวขึ้น' },
+          { q: 'ควรกดนวดบริเวณก้อนที่ท้องแรงๆ เพื่อให้ก้อนยุบ', answer: false, explain: 'ห้ามกดนวดแรงๆ เพราะอาจทำให้ก้อนกระทบกระเทือนหรือเลือดออกได้' }
+        ],
+        meds: [
+          {
+            name: 'Cisplatin (Cis)',
+            role: 'ยาเคมีบำบัดช่วยลดขนาดก้อนมะเร็งก่อนหรือหลังผ่าตัด',
+            se: 'คลื่นไส้อาเจียน (ควรประเมินด้วย PeNAT), เฝ้าระวังการทำงานของไตและการได้ยิน',
+            photoNote: 'รอรูปถ่ายยาจริงจากวอร์ดกุมาร 5'
+          },
+          {
+            name: 'รายการยาเสริมตาม Protocol',
+            role: 'รอกรอกชุดยาเต็มตาม Protocol ที่อาจารย์ส่งให้',
+            se: 'รอข้อมูลยืนยันจากเอกสาร Protocol',
+            photoNote: 'รอรูปถ่ายยาจริงจากวอร์ดกุมาร 5'
+          }
+        ]
       },
       {
         id: 'osteosarcoma',
         name: 'Osteosarcoma',
-        group: 'มะเร็งกระดูก',
-        duration: '3:15',
+        short: 'Osteosarcoma',
+        protocolName: 'Osteosarcoma Protocol (ตัวอย่างรอคอนเฟิร์ม Protocol จริง)',
         color: 'bg-amber-100 text-amber-700',
-        summary: 'การดูแลแผลและข้อจำกัดการลงน้ำหนัก การประเมินอาการปวด และการบริหารยาแก้ปวดอย่างปลอดภัย',
-        points: ['อาการ: ปวดกระดูก/ข้อ บวมบริเวณแขนหรือขา', 'การดูแลที่บ้าน: หลีกเลี่ยงการกระแทก และใช้ Pain Score ประเมินอาการปวด', 'แนวทางการรักษา: ยาเคมีบำบัดร่วมกับการผ่าตัด'],
-        question: 'หากน้องมีอาการปวดควรบันทึกอะไรเพิ่มเติมในแบบประเมิน?',
-        options: ['ระดับคะแนนความปวด (Pain Score 0–10) และจำนวนครั้ง', 'แค่ชื่อโรงเรียน'],
-        correct: 0
-      },
-      {
-        id: 'thalassemia',
-        name: 'Thalassemia',
-        group: 'โรคโลหิตจางธาลัสซีเมีย',
-        duration: '1:54',
-        color: 'bg-red-100 text-red-700',
-        summary: 'ความสำคัญของการรับเลือด ยาขับเหล็ก และอาการที่ต้องเฝ้าระวังระหว่างการรักษาต่อเนื่อง',
-        points: ['ความหมาย: โรคทางพันธุกรรมที่ส่งผลต่อการสร้างฮีโมโกลบิน', 'อาการ: ซีด เหนื่อยง่าย ตับม้ามโต', 'การดูแล: ทานยาขับเหล็กสม่ำเสมอและมาตามนัดรับเลือด'],
-        question: 'ข้อใดช่วยลดภาวะแทรกซ้อนจากธาตุเหล็กเกินได้?',
-        options: ['รับประทานยาขับเหล็กสม่ำเสมอตามแผนการรักษา', 'งดดื่มน้ำตลอดทั้งวัน'],
-        correct: 0
-      },
-      {
-        id: 'lymphoma',
-        name: 'Lymphoma',
-        group: 'มะเร็งต่อมน้ำเหลือง',
-        duration: '3:40',
-        color: 'bg-purple-100 text-purple-700',
-        summary: 'การสังเกตก้อนต่อมน้ำเหลือง ภาวะไข้/เหงื่อออกกลางคืน และวิธีดูแลตัวเองหลังรับยาเคมีบำบัด',
-        points: ['อาการ: ก้อนไม่เจ็บตามลำคอ รักแร้ หรือขาหนีบ', 'อาการร่วม: ไข้เรื้อรัง น้ำหนักลด เหงื่อออกกลางคืน', 'การดูแล: รักษาสุขอนามัยช่องปากและติดตามอาการทุกวัน'],
-        question: 'อาการใดที่ผู้ปกครองควรแจ้งทีมพยาบาลเพิ่มเติม?',
-        options: ['มีไข้ ซึม หรือหายใจลำบาก', 'นอนหลับสบายและทานอาหารได้ปกติ'],
-        correct: 0
-      },
-      {
-        id: 'wilms',
-        name: 'Wilms tumor',
-        group: 'มะเร็งไตในเด็ก (Nephroblastoma)',
-        duration: '3:05',
-        color: 'bg-teal-100 text-teal-700',
-        summary: 'ข้อควรระวังในการดูแลช่องท้อง การสังเกตสีปัสสาวะ และการมาติดตามผลหลังผ่าตัด/ให้ยา',
-        points: ['อาการ: ก้อนในช่องท้อง ท้องโต ปัสสาวะมีเลือดปน', 'ข้อควรระวัง: หลีกเลี่ยงการกดนวดบริเวณหน้าท้องแรงๆ', 'แนวทางการรักษา: ผ่าตัด ยาเคมีบำบัด ตามระยะของโรค'],
-        question: 'ข้อควรระวังสำคัญสำหรับเด็กที่มีก้อนที่ไตคืออะไร?',
-        options: ['หลีกเลี่ยงการกระแทกหรือกดบริเวณหน้าท้อง', 'ออกกำลังกายที่มีการปะทะแรงๆ'],
-        correct: 0
+        videoStatus: 'รอใส่ลิงก์วิดีโอจากอาจารย์/ทีม',
+        points: [
+          'ความหมาย: มะเร็งกระดูกที่พบบ่อยในเด็กโตและวัยรุ่น',
+          'อาการสำคัญ: ปวดกระดูกหรือข้อ บวมบริเวณแขนขา อาจปวดมากขึ้นตอนกลางคืน',
+          'แนวทางการรักษา: ยาเคมีบำบัดร่วมกับการผ่าตัด'
+        ],
+        quiz: [
+          { q: 'หากมีอาการปวดควรวัดระดับคะแนนความปวดด้วยแถบ 0–10 เพื่อให้พยาบาลทราบความรุนแรง', answer: true, explain: 'ถูกต้อง! ระดับ 0 คือไม่ปวดเลย และ 10 คือปวดมากที่สุด' },
+          { q: 'หลังได้ยาเคมีบำบัด ถ้ามีแผลในปากควรทานอาหารเผ็ดร้อนจัด', answer: false, explain: 'ควรหลีกเลี่ยงอาหารเผ็ด/ร้อนจัด และบ้วนปากด้วยน้ำเกลืออุ่นหรือตามคำแนะนำพยาบาล' }
+        ],
+        meds: [
+          {
+            name: 'Methotrexate (MTX)',
+            role: 'ยาเคมีบำบัดหลักในการควบคุมเซลล์มะเร็งกระดูก',
+            se: 'แผลในช่องปาก คลื่นไส้ เม็ดเลือดต่ำ ต้องดื่มน้ำ/ติดตามตามแผน',
+            photoNote: 'รอรูปถ่ายยาจริงจากวอร์ดกุมาร 5'
+          },
+          {
+            name: 'Cisplatin (Cis)',
+            role: 'ยาเคมีบำบัดช่วยลดขนาดก้อนและควบคุมการกระจาย',
+            se: 'คลื่นไส้อาเจียน (ติดตามด้วย PeNAT/CTCAE) และเฝ้าระวังไต/การได้ยิน',
+            photoNote: 'รอรูปถ่ายยาจริงจากวอร์ดกุมาร 5'
+          }
+        ]
       }
     ];
 
-    const SYMPTOMS_LIST = [
-      { id: 'mouth_sore', label: '1. เจ็บปาก / แผลในช่องปาก', hasCount: false, severity: 'yellow', advice: 'ดูแลความสะอาดช่องปากด้วยน้ำเกลืออุ่น/น้ำยาตามแผนการรักษา หลีกเลี่ยงอาหารรสจัดหรือร้อน และสังเกตการรับประทานอาหาร' },
-      { id: 'nausea', label: '2. คลื่นไส้อาเจียน', hasCount: true, unit: 'ครั้ง', severity: 'yellow', advice: 'แบ่งอาหารเป็นมื้อเล็กๆ ทานครั้งละน้อยๆ จิบน้ำบ่อยๆ หากอาเจียนติดต่อกันหรือทานยาไม่ได้ให้รีบโทรปรึกษาหอผู้ป่วย' },
-      { id: 'pain', label: '3. ปวด', hasCount: true, unit: 'ครั้ง', hasPain: true, severity: 'yellow', advice: 'ประเมินระดับความปวด (0–10) ให้ยาแก้ปวดตามแพทย์สั่ง หากคะแนนปวด ≥ 4 หรือปวดมากขึ้นควรปรึกษาพยาบาล' },
-      { id: 'insomnia', label: '4. นอนไม่หลับ', hasCount: false, severity: 'yellow', advice: 'จัดห้องให้เงียบสงบ แสงสลัว หลีกเลี่ยงหน้าจอก่อนนอน และบันทึกแนวโน้มการนอนในเมนู My sleep' },
-      { id: 'drowsy', label: '6. ซึม', hasCount: false, severity: 'red', advice: 'อาการซึมผิดปกติเป็นสัญญาณเฝ้าระวังสำคัญ โปรดวัดอุณหภูมิร่างกายและรีบติดต่อหอผู้ป่วย 053 935 885 ทันที' },
-      { id: 'fatigue', label: '7. อ่อนเพลีย', hasCount: false, severity: 'yellow', advice: 'ให้น้องพักผ่อนให้เพียงพอ ทำกิจกรรมเบาๆ ตามไหว และสังเกตอาการซีดหรือเหนื่อยหอบร่วมด้วย' },
-      { id: 'fever', label: '8. ไข้, หนาวสั่น', hasCount: false, severity: 'red', advice: '⚠️ อาการเร่งด่วน! วัดอุณหภูมิซ้ำ หาก ≥ 38.0°C หรือมีหนาวสั่น ห้ามรอที่บ้าน ให้รีบโทร 053 935 885 หรือไป รพ.ทันที (ระวัง Febrile Neutropenia)' },
-      { id: 'dyspnea', label: '9. หายใจลำบาก', hasCount: false, severity: 'red', advice: '⚠️ อาการเร่งด่วน! จัดให้นั่งพักในท่าสบาย ปลดเสื้อผ้าให้โล่ง และรีบติดต่อหอผู้ป่วยหรือนำส่งโรงพยาบาลทันที' },
-      { id: 'bleeding', label: '10. เลือดออกผิดปกติ', hasCount: false, severity: 'red', advice: '⚠️ อาการเร่งด่วน! หากมีจุดเลือดออกตามตัว เลือดกำเดาไหลไม่หยุด หรือเลือดออกในปัสสาวะ/อุจจาระ ให้รีบติดต่อ 053 935 885 ทันที' },
-      { id: 'diarrhea', label: '11. ท้องเสีย', hasCount: true, unit: 'ครั้ง', severity: 'yellow', advice: 'จิบน้ำสะอาดหรือเกลือแร่ทดแทนเพื่อป้องกันขาดน้ำ สังเกตลักษณะอุจจาระ หากถ่ายบ่อยมากหรือมีไข้ร่วมให้ติดต่อ รพ.' },
-      { id: 'constipation', label: '12. ท้องผูก', hasCount: true, unit: 'วัน/ครั้ง', severity: 'yellow', advice: 'กระตุ้นให้ดื่มน้ำมากขึ้น ทานผักผลไม้ที่ปรุงสุกสะอาดและปอกเปลือก หากไม่ถ่ายเกิน 3 วันหรือปวดท้องมากให้ปรึกษาพยาบาล' },
+    // Symptom Assessment Items (ตัดจำนวนครั้งปวดออก, เพิ่ม PeNAT & CTCAE Grading)
+    const OTHER_SYMPTOMS = [
+      { id: 'mouth_sore', label: 'เจ็บปาก / แผลในช่องปาก', severity: 'yellow', advice: 'ดูแลช่องปากด้วยน้ำเกลืออุ่น หลีกเลี่ยงอาหารเผ็ด/ร้อนจัด และสังเกตการกิน' },
+      { id: 'insomnia', label: 'นอนไม่หลับ', severity: 'yellow', advice: 'จัดห้องให้เงียบสงบ แสงสลัว งดหน้าจอก่อนนอน' },
+      { id: 'drowsy', label: 'ซึมผิดปกติ', severity: 'red', advice: 'สัญญาณเฝ้าระวังสำคัญ โปรดวัดไข้และติดต่อ 053 935 885 ทันที' },
+      { id: 'fatigue', label: 'อ่อนเพลีย', severity: 'yellow', advice: 'พักผ่อนให้เพียงพอ ทำกิจกรรมเบาๆ ตามไหว' },
+      { id: 'fever', label: 'ไข้ / หนาวสั่น (≥ 38.0°C)', severity: 'red', advice: '⚠️ อาการเร่งด่วน! รีบติดต่อหอผู้ป่วย 053 935 885 หรือไป รพ.ทันที (ระวัง Febrile Neutropenia)' },
+      { id: 'dyspnea', label: 'หายใจลำบาก', severity: 'red', advice: '⚠️ อาการเร่งด่วน! จัดนั่งพักและรีบติดต่อหอผู้ป่วยทันที' },
+      { id: 'bleeding', label: 'เลือดออกผิดปกติ / จุดเลือดออก', severity: 'red', advice: '⚠️ อาการเร่งด่วน! รีบติดต่อ 053 935 885 ทันที' },
+      { id: 'diarrhea', label: 'ท้องเสีย', severity: 'yellow', advice: 'จิบน้ำสะอาดหรือเกลือแร่ทดแทน หากถ่ายบ่อยมากหรือมีไข้ร่วมให้ติดต่อ รพ.' },
+      { id: 'constipation', label: 'ท้องผูก', severity: 'yellow', advice: 'ดื่มน้ำมากขึ้น ทานผักผลไม้ปรุงสุก หากเกิน 3 วันหรือปวดท้องมากให้ปรึกษาพยาบาล' },
     ];
 
-    const READINESS_QUESTIONS = [
-      'มีผู้ดูแลหลักที่สามารถดูแลเด็กได้',
-      'มีผู้ดูแลสำรองเมื่อจำเป็น',
-      'มีอุปกรณ์วัดอุณหภูมิและสามารถใช้งานได้',
-      'มีสถานที่จัดเก็บยาที่เหมาะสม',
-      'สามารถจัดเตรียมอาหารอย่างปลอดภัย',
-      'มีช่องทางติดต่อโรงพยาบาล',
-      'สามารถเดินทางมาโรงพยาบาลเมื่อเกิดเหตุฉุกเฉิน',
-      'ทราบสถานพยาบาลใกล้บ้าน',
-      'มีข้อจำกัดด้านค่าใช้จ่ายที่ต้องการความช่วยเหลือหรือไม่'
+    const PENAT_LEVELS = [
+      { score: 1, emoji: '😊', label: '1 — ไม่คลื่นไส้เลย', status: 'green' },
+      { score: 2, emoji: '🙂', label: '2 — คลื่นไส้เล็กน้อย', status: 'yellow' },
+      { score: 3, emoji: '😣', label: '3 — คลื่นไส้ปานกลาง', status: 'yellow' },
+      { score: 4, emoji: '🤢', label: '4 — คลื่นไส้มาก / รุนแรง', status: 'red' },
     ];
 
-    const MED_KNOWLEDGE = [
-      { name: 'Vitamin D 20000 IU', purpose: 'เสริมวิตามินดี บำรุงกระดูกและภูมิคุ้มกัน', how: 'รับประทานครั้งละ 1 เม็ด ทุกวันที่ 1 และ 16 หลังอาหารเช้า', se: 'พบน้อยมาก หากคลื่นไส้หรือท้องผูกผิดปกติให้แจ้งแพทย์', storage: 'เก็บในที่แห้ง พ้นแสงแดด อุณหภูมิห้อง' },
-      { name: 'Co-trimoxazole', purpose: 'ป้องกันการติดเชื้อฉวยโอกาสในปอด', how: 'รับประทานตามขนาดที่แพทย์สั่ง (มักเป็นวันเสาร์–อาทิตย์ หลังอาหารเช้า–เย็น)', se: 'คลื่นไส้ ผื่นแพ้ยา (หากมีผื่นให้หยุดยาและติดต่อ รพ.)', storage: 'เก็บในขวดปิดสนิท พ้นมือเด็ก' },
-      { name: 'Ondansetron', purpose: 'ป้องกันและบรรเทาอาการคลื่นไส้อาเจียน', how: 'รับประทานก่อนอาหาร 30 นาที หรือเมื่อมีอาการคลื่นไส้ตามสั่ง', se: 'อาจมีท้องผูก เวียนศีรษะ หรือปวดศีรษะเล็กน้อย', storage: 'เก็บในที่แห้ง อุณหภูมิไม่เกิน 30°C' },
-      { name: '6-Mercaptopurine (6-MP)', purpose: 'ยาเคมีบำบัดชนิดรับประทานระยะคงโรค', how: 'รับประทานเวลาเดิมทุกวัน หลีกเลี่ยงการทานพร้อมนม', se: 'เม็ดเลือดขาวต่ำ เกล็ดเลือดต่ำ อ่อนเพลีย', storage: 'เก็บให้พ้นแสงและความชื้น ห้ามบดยาโดยไม่สวมถุงมือ' },
+    const VOMIT_GRADES = [
+      { grade: 0, label: '0 — ไม่อาเจียน', status: 'green' },
+      { grade: 1, label: 'Grade 1 — 1–2 ครั้ง / 24 ชม.', status: 'yellow' },
+      { grade: 2, label: 'Grade 2 — 3–5 ครั้ง / 24 ชม.', status: 'yellow' },
+      { grade: 3, label: 'Grade 3 — ≥ 6 ครั้ง / 24 ชม.', status: 'red' },
     ];
 
+    const QOL_ITEMS = [
+      { id: 'physical', domain: 'ด้านร่างกาย (Physical)', q: 'น้องมีแรงวิ่งเล่น เดิน หรือทำกิจกรรมทั่วไปได้ตามปกติ' },
+      { id: 'emotional', domain: 'ด้านอารมณ์ (Emotional)', q: 'น้องอารมณ์ดี ไม่ค่อยกลัว เศร้า หรือหงุดหงิดง่าย' },
+      { id: 'social', domain: 'ด้านสังคม (Social)', q: 'น้องพูดคุย เล่น หรือเข้ากับเพื่อน/คนในครอบครัวได้ดี' },
+      { id: 'school', domain: 'ด้านการเรียน/สมาธิ (School)', q: 'น้องมีสมาธิจดจ่อกับกิจกรรมหรือบทเรียนได้' },
+    ];
+
+    const CHATBOT_TOPICS = [
+      {
+        q: 'น้องมีไข้ / หนาวสั่น ทำไงดี?',
+        a: 'วัดอุณหภูมิซ้ำทันทีครับ หากอุณหภูมิ ≥ 38.0°C หรือมีหนาวสั่น ห้ามรอดูอาการที่บ้าน ให้รีบโทรหอผู้ป่วยกุมาร 5 ที่เบอร์ 053 935 885 หรือนำส่งโรงพยาบาลทันที เพื่อเฝ้าระวังภาวะเม็ดเลือดขาวต่ำติดเชื้อ (Febrile Neutropenia)'
+      },
+      {
+        q: 'คลื่นไส้ อาเจียน ดูแลเบื้องต้นยังไง?',
+        a: 'แบ่งอาหารเป็นมื้อเล็กๆ ทานครั้งละน้อยๆ เลือกอาหารกลิ่นอ่อนๆ จิบน้ำหรือเกลือแร่ทีละนิด และประเมินระดับด้วยเครื่องมือ PeNAT ในหน้าประเมินอาการ หากอาเจียน ≥ 6 ครั้ง/วัน หรือทานอะไรไม่ได้เลย ให้รีบโทรปรึกษาพยาบาลครับ'
+      },
+      {
+        q: 'เจ็บปาก มีแผลในช่องปาก',
+        a: 'บ้วนปากด้วยน้ำเกลืออุ่นหรือตามคำแนะนำของพยาบาล หลีกเลี่ยงอาหารเผ็ด ร้อนจัด หรือเปรี้ยวจัด เลือกอาหารอ่อนนุ่ม เช่น ข้าวต้ม/โจ๊กอุ่นๆ ครับ'
+      },
+      {
+        q: 'อาหารอะไรทานได้ / ควรเลี่ยง?',
+        a: '✅ ทานได้: อาหารปรุงสุกใหม่สะอาดทุกมื้อ น้ำต้มสุกหรือน้ำขวดมาตรฐาน ผลไม้เปลือกหนาที่ปอกเปลือกเอง\n❌ ควรเลี่ยง: อาหารสุกๆ ดิบๆ ผักสดไม่ผ่านความร้อน ของหมักดอง และอาหารที่วางไว้นอกตู้เย็นนาน'
+      },
+      {
+        q: 'ทำไมต้องล้างมือและสวมแมสก์?',
+        a: 'หลังได้ยาเคมีบำบัด ภูมิคุ้มกันและเม็ดเลือดขาวของน้องอาจลดต่ำลง ทำให้ติดเชื้อง่าย การล้างมือด้วยสบู่ 20 วินาทีและสวมหน้ากากอนามัยในที่คนเยอะช่วยป้องกันเชื้อโรคได้ดีที่สุดครับ'
+      },
+      {
+        q: 'ติดต่อหอผู้ป่วยกุมาร 5 ได้ทางไหน?',
+        a: 'กดปุ่มสีแดง WARNING หรือเมนู "ฉุกเฉิน" ด้านล่างเพื่อโทรออกไปยังหอผู้ป่วยกุมาร 5 เบอร์ 053 935 885 ได้ทันทีครับ'
+      }
+    ];
+
+    const DIET_QUIZ = [
+      { q: 'ผลไม้เปลือกบางที่ทานทั้งเปลือก เช่น องุ่น หรือสตรอว์เบอร์รี ควรหลีกเลี่ยงในช่วงภูมิคุ้มกันต่ำ', answer: true, explain: 'ถูกต้อง! แนะนำผลไม้เปลือกหนาที่ล้างและปอกเปลือกก่อนทาน เช่น กล้วย ส้ม แอปเปิลปอกเปลือก' },
+      { q: 'อาหารสุกๆ ดิบๆ หรือส้มตำปูปลาร้า สามารถทานได้ตามปกติหลังกลับบ้าน', answer: false, explain: 'ไม่ควรทานครับ เพราะเสี่ยงปนเปื้อนเชื้อโรคในทางเดินอาหาร' }
+    ];
+
+    const ENV_QUIZ = [
+      { q: 'ควรล้างมือด้วยสบู่อย่างน้อย 20 วินาทีก่อนเตรียมอาหารและหลังเข้าห้องน้ำ', answer: true, explain: 'ถูกต้อง! ช่วยลดการนำเชื้อเข้าสู่น้องได้อย่างมีประสิทธิภาพ' },
+      { q: 'ควรวางแจกันดอกไม้สดไว้ข้างเตียงนอนน้องเพื่อให้ห้องสดชื่น', answer: false, explain: 'ควรหลีกเลี่ยงดอกไม้สด/ดินปลูกต้นไม้ใกล้เตียง เพราะอาจมีเชื้อราปนเปื้อน' }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
     const DEFAULT_STATE = {
-      mode: 'patient', // 'patient' | 'nurse'
-      nurseTab: 'dashboard', // 'dashboard' | 'form'
-      patientRoute: 'login', // login | home | learn | symptoms | self-care | medications | health-check
-      currentPatientId: null,
+      patientRoute: 'login', // login | home | learn | chemo | symptoms | self-care | qol | chatbot
+      pendingRoute: null,
+      patientId: null,
+      diseaseId: 'leukemia',
       avatarDataUrl: null,
-      patients: [
-        {
-          id: 'T012',
-          treatment: 'Chemo',
-          allergy: 'Penicillin (ผื่นคันตามตัว)',
-          meds: {
-            morning: ['Vitamin D 20000 IU (1 เม็ด วันที่ 1 และ 16)', 'Co-trimoxazole (1 เม็ด เช้า)'],
-            noon: [],
-            evening: ['Ondansetron (เมื่อคลื่นไส้)', '6-MP (ตามแผนการรักษา)'],
-            bedtime: []
-          },
-          appointments: [
-            { date: '2026-12-28', activity: 'OPD 29 ชั้นที่ 8 เวลา 10.30 น. เจาะเลือดและติดตามอาการ' }
-          ],
-          status: { D1: 'green', M: 'green', E: 'green', T: 'green', H: 'green', O: 'green', D2: 'green' },
-          issue: 'ไม่มีประเด็นเพิ่มเติมจากข้อมูลล่าสุด',
-          lastUpdated: 'วันนี้ 09:15 น.',
-          latestSymptom: null,
-          latestMedLog: null,
-          readiness: null,
-          wellness: {}
-        },
-        {
-          id: 'T1234',
-          treatment: 'HSCT',
-          allergy: 'ไม่มีประวัติแพ้ยา',
-          meds: {
-            morning: ['Co-trimoxazole (1 เม็ด หลังอาหารเช้า)'],
-            noon: [],
-            evening: ['Vitamin D 20000 IU (ตามรอบ)'],
-            bedtime: []
-          },
-          appointments: [
-            { date: '2026-12-25', activity: 'ตรวจติดตามหลังปลูกถ่ายไขกระดูก OPD กุมาร 5' }
-          ],
-          status: { D1: 'green', M: 'yellow', E: 'green', T: 'green', H: 'yellow', O: 'green', D2: 'green' },
-          issue: 'มีปัญหาการรับประทานยา (เด็กปฏิเสธกิน)',
-          lastUpdated: 'วันนี้ 08:40 น.',
-          latestSymptom: { symptoms: ['nausea'], painScore: 2, note: 'คลื่นไส้เล็กน้อย 1 ครั้ง', time: 'วันนี้ 08:40 น.' },
-          latestMedLog: { status: 'ปัญหาในการกิน', reason: 'เด็กปฏิเสธกิน', time: 'วันนี้ 08:35 น.' },
-          readiness: null,
-          wellness: {}
-        },
-        {
-          id: 'P001',
-          treatment: 'Chemo',
-          allergy: 'ไม่มี',
-          meds: { morning: ['Ondansetron'], noon: [], evening: ['6-MP'], bedtime: [] },
-          appointments: [{ date: '2026-12-23', activity: 'ติดตามแผลในช่องปากและผลเลือด' }],
-          status: { D1: 'green', M: 'green', E: 'green', T: 'green', H: 'yellow', O: 'green', D2: 'green' },
-          issue: 'เจ็บปาก รับประทานลดลง',
-          lastUpdated: 'เมื่อวาน 19:20 น.',
-          latestSymptom: { symptoms: ['mouth_sore'], painScore: 4, note: 'เจ็บปากเวลาทานอาหารอุ่น', time: 'เมื่อวาน 19:20 น.' },
-          latestMedLog: null,
-          readiness: null,
-          wellness: {}
-        },
-        {
-          id: 'P003',
-          treatment: 'CAR-T cell',
-          allergy: 'ไม่มี',
-          meds: { morning: ['ยาป้องกันการติดเชื้อตามแผน'], noon: [], evening: [], bedtime: [] },
-          appointments: [{ date: '2026-12-21', activity: 'นัดด่วนตรวจประเมินไข้' }],
-          status: { D1: 'green', M: 'green', E: 'green', T: 'red', H: 'red', O: 'green', D2: 'green' },
-          issue: 'รายงานไข้และหนาวสั่น (ต้องโทรติดตามด่วน)',
-          lastUpdated: 'วันนี้ 10:02 น.',
-          latestSymptom: { symptoms: ['fever', 'drowsy'], painScore: 5, note: 'ไข้ 38.5°C หนาวสั่น', time: 'วันนี้ 10:02 น.' },
-          latestMedLog: null,
-          readiness: null,
-          wellness: {}
-        },
-        {
-          id: 'P004',
-          treatment: 'Chemo',
-          allergy: 'ไม่มี',
-          meds: { morning: ['Co-trimoxazole'], noon: [], evening: [], bedtime: [] },
-          appointments: [{ date: '2026-12-30', activity: 'OPD 29' }],
-          status: { D1: 'green', M: 'green', E: 'yellow', T: 'green', H: 'yellow', O: 'green', D2: 'green' },
-          issue: 'ปัญหาการเดินทางและความเครียด',
-          lastUpdated: 'เมื่อวาน 15:10 น.',
-          latestSymptom: { symptoms: ['insomnia'], painScore: 0, note: 'นอนไม่หลับ กังวลเรื่องการเดินทาง', time: 'เมื่อวาน 15:10 น.' },
-          latestMedLog: null,
-          readiness: null,
-          wellness: {}
-        },
-        {
-          id: 'P005',
-          treatment: 'Chemo',
-          allergy: 'ไม่มี',
-          meds: { morning: ['Vitamin D'], noon: [], evening: [], bedtime: [] },
-          appointments: [{ date: '2027-01-05', activity: 'นัดติดตามปกติ' }],
-          status: { D1: 'green', M: 'grey', E: 'grey', T: 'grey', H: 'grey', O: 'grey', D2: 'grey' },
-          issue: 'ยังไม่ได้ส่งข้อมูลตามกำหนด',
-          lastUpdated: '3 วันที่แล้ว',
-          latestSymptom: null,
-          latestMedLog: null,
-          readiness: null,
-          wellness: {}
-        }
+      overallStatus: 'grey', // green | yellow | red | grey
+      lastUpdated: null,
+      selfCareTab: 'hygiene', // hygiene | env | diet
+      quizDone: {}, // { leukemia: true, diet: true, env: true }
+      chatHistory: [
+        { role: 'bot', text: 'สวัสดีครับ! ผมเป็นผู้ช่วยตอบคำถามเบื้องต้น ONCO CALL (Rule-based) กดเลือกหัวข้อที่อยากรู้ด้านล่างได้เลยครับ' }
       ],
-      dashboardFilter: 'all',
-      dashboardSearch: '',
-      selectedDiseaseId: null,
-      selfCareTab: 'env',
-      medTab: 'check',
-      learnCompleted: {}
+      lastQolScore: null,
+      lastSymptomSummary: null,
     };
 
     let state = loadState();
@@ -501,39 +397,33 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.patients)) return { ...DEFAULT_STATE, ...parsed };
-        }
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function getCurrentPatient() {
-      return state.patients.find(p => p.id === state.currentPatientId) || state.patients[0];
+    function getDisease() {
+      return DISEASES.find(d => d.id === state.diseaseId) || DISEASES[0];
     }
 
-    function getOverallStatus(p) {
-      const vals = Object.values(p.status);
-      if (vals.includes('red')) return 'red';
-      if (vals.includes('yellow')) return 'yellow';
-      if (vals.every(v => v === 'grey') || vals.filter(v => v === 'grey').length >= 3) return 'grey';
-      return 'green';
+    function nowLabel() {
+      return 'วันนี้ ' + new Date().toTimeString().slice(0, 5) + ' น.';
     }
 
-    function nowTimeLabel() {
-      const d = new Date();
-      return 'วันนี้ ' + d.toTimeString().slice(0, 5) + ' น.';
+    function getStatusBadgeInfo(st) {
+      // เกณฑ์แปลผลสีใหม่ตาม Feedback อาจารย์ (#11)
+      if (st === 'green') return { label: 'ประเมินผ่าน', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'dot-green' };
+      if (st === 'yellow') return { label: 'อยู่ระหว่างการติดตาม', cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'dot-yellow' };
+      if (st === 'red') return { label: 'ติดตามเพิ่ม', cls: 'bg-red-50 text-red-700 border-red-200', dot: 'dot-red' };
+      return { label: 'ยังไม่มีผลประเมินวันนี้', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400' };
     }
 
     // =========================================================================
-    // 2. UI HELPERS (Toast & Modal)
+    // 4. UI HELPERS (Toast, Modal, Navigation)
     // =========================================================================
     function showToast(msg, type = 'success') {
       const wrap = document.getElementById('toast-container');
@@ -544,14 +434,14 @@
         info: 'bg-slate-800 text-white'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in flex items-center gap-2 ${colors[type] || colors.info}`;
-      el.innerHTML = `<span>${msg}</span>`;
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-center fade-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s';
         setTimeout(() => el.remove(), 250);
-      }, 3200);
+      }, 2800);
     }
 
     function openModal(title, html) {
@@ -566,140 +456,106 @@
     }
 
     document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('app-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'app-modal') closeModal();
+    });
+
     document.getElementById('sheet-settings-btn').addEventListener('click', () => {
       const current = getSheetUrl();
       openModal('ตั้งค่าเชื่อมต่อ Google Sheet', `
         <div class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-            <div class="font-bold mb-1">สถานะปัจจุบัน: ${current ? '🟢 เชื่อมต่อแล้ว' : '⚪ โหมดออฟไลน์ (เก็บในเบราว์เซอร์)'}</div>
-            <div>วาง Web App URL (ลงท้ายด้วย <code>/exec</code>) ที่ได้จากการ Deploy <code>Code.gs</code> ใน Google Sheet</div>
+          <div class="p-3 rounded-xl ${current ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'} border">
+            <div class="font-bold mb-0.5">${current ? '🟢 เชื่อมต่อ Google Sheet แล้ว' : '⚪ โหมดเก็บข้อมูลในเครื่อง (ยังไม่ได้ใส่ URL)'}</div>
+            <div>วาง Web App URL (/exec) จาก Google Apps Script เพื่อให้ผลประเมินและ QoL ส่งขึ้นชีตอัตโนมัติ</div>
           </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Google Apps Script Web App URL</label>
-            <input id="sheet-url-input" type="url" value="${current}" placeholder="https://script.google.com/macros/s/.../exec"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-onco-500 outline-none" />
+          <input id="sheet-url-input" type="url" value="${current}" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-onco-500 outline-none" />
+          <div class="flex gap-2">
+            <button id="save-sheet-url-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">บันทึก</button>
+            <button id="clear-sheet-url-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">ล้างค่า</button>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="save-sheet-url-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">บันทึกและดึงข้อมูล</button>
-            <button id="clear-sheet-url-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ล้างค่า</button>
-          </div>
-          <p class="text-[11px] text-slate-500">ถ้าอัปโหลดขึ้น GitHub Pages สามารถวาง URL นี้ไว้ในตัวแปร <code>APPS_SCRIPT_URL</code> ในไฟล์โค้ดเพื่อให้ทุกคนที่เปิดลิงก์เชื่อมชีตได้ทันทีโดยไม่ต้องกรอกเอง</p>
         </div>
       `);
-      document.getElementById('save-sheet-url-btn').addEventListener('click', async () => {
-        const val = document.getElementById('sheet-url-input').value.trim();
-        try { localStorage.setItem(SHEET_URL_KEY, val); } catch (e) {}
+      document.getElementById('save-sheet-url-btn').addEventListener('click', () => {
+        try { localStorage.setItem(SHEET_URL_KEY, document.getElementById('sheet-url-input').value.trim()); } catch (e) {}
         updateSheetDot();
         closeModal();
-        if (val) await fetchPatientsFromSheet(false);
-        else showToast('สลับเป็นโหมดออฟไลน์แล้ว', 'info');
+        showToast('บันทึกการตั้งค่าแล้ว', 'success');
       });
       document.getElementById('clear-sheet-url-btn').addEventListener('click', () => {
         try { localStorage.removeItem(SHEET_URL_KEY); } catch (e) {}
         updateSheetDot();
         closeModal();
-        showToast('ล้างค่าลิงก์ Google Sheet แล้ว', 'info');
+        showToast('ล้างลิงก์เรียบร้อย', 'info');
       });
     });
-    document.getElementById('app-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'app-modal') closeModal();
-    });
 
-    // =========================================================================
-    // 3. TOP-LEVEL MODE & NAVIGATION
-    // =========================================================================
-    function switchMode(mode) {
-      state.mode = mode;
-      saveState();
-      renderApp();
-    }
-
-    function navigatePatient(route) {
+    function navigate(route) {
       state.patientRoute = route;
       saveState();
-      renderPatientShell();
+      try {
+        if (window.location.hash !== '#' + route) {
+          history.replaceState(null, '', '#' + route);
+        }
+      } catch (e) {}
+      render();
     }
 
-    document.getElementById('mode-patient-btn').addEventListener('click', () => switchMode('patient'));
-    document.getElementById('mode-nurse-btn').addEventListener('click', () => switchMode('nurse'));
-    document.getElementById('patient-back-btn').addEventListener('click', () => navigatePatient('home'));
+    document.getElementById('patient-back-btn').addEventListener('click', () => navigate('home'));
+    document.querySelectorAll('.pnav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.route));
+    });
+
     document.getElementById('patient-profile-pill').addEventListener('click', () => {
-      const p = getCurrentPatient();
-      openModal('ข้อมูลบัญชีผู้ป่วย', `
-        <div class="space-y-3">
-          <div class="flex items-center gap-3 p-3 bg-onco-50 rounded-xl">
+      const d = getDisease();
+      openModal('ข้อมูลผู้ป่วย (ไม่ระบุชื่อ/HN)', `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-onco-50">
             <div class="w-12 h-12 rounded-full bg-onco-500 text-white font-bold flex items-center justify-center overflow-hidden">
-              ${state.avatarDataUrl ? `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover" />` : p.id.slice(0,2)}
+              ${state.avatarDataUrl ? `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover" />` : (state.patientId || 'T').slice(0,2)}
             </div>
             <div>
-              <div class="font-bold text-slate-900">รหัสประจำตัว: ${p.id}</div>
-              <div class="text-xs text-slate-600">การรักษา: ${p.treatment}</div>
+              <div class="font-bold text-slate-900">รหัสประจำตัว: ${state.patientId}</div>
+              <div class="text-slate-600">กลุ่มโรค: ${d.short}</div>
             </div>
           </div>
-          <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <div class="font-semibold text-slate-800 mb-1">ประวัติแพ้ยา</div>
-            <div>${p.allergy || 'ไม่มีข้อมูล'}</div>
-          </div>
-          <div class="text-[11px] text-slate-500">ระบบไม่เปิดเผยชื่อ–สกุล หรือหมายเลข HN เพื่อความเป็นส่วนตัวของผู้ป่วย</div>
-          <button id="modal-logout-btn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">
-            เปลี่ยนรหัสผู้ป่วย / ออกจากระบบ
+          <button id="logout-btn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+            เปลี่ยนรหัสผู้ป่วย / กลุ่มโรค
           </button>
         </div>
       `);
-      document.getElementById('modal-logout-btn').addEventListener('click', () => {
-        state.currentPatientId = null;
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        state.patientId = null;
         state.patientRoute = 'login';
         saveState();
         closeModal();
-        renderPatientShell();
+        render();
       });
     });
 
-    document.querySelectorAll('.pnav-btn').forEach(btn => {
-      btn.addEventListener('click', () => navigatePatient(btn.dataset.route));
-    });
-
-    document.getElementById('nurse-tab-dashboard').addEventListener('click', () => {
-      state.nurseTab = 'dashboard';
-      saveState();
-      renderNurseShell();
-    });
-    document.getElementById('nurse-tab-form').addEventListener('click', () => {
-      state.nurseTab = 'form';
-      saveState();
-      renderNurseShell();
-    });
-
     // =========================================================================
-    // 4. PATIENT VIEWS
+    // 5. VIEWS
     // =========================================================================
-    function renderPatientShell() {
-      const loggedIn = Boolean(state.currentPatientId);
+    function render() {
+      const loggedIn = Boolean(state.patientId);
       const route = loggedIn ? (state.patientRoute === 'login' ? 'home' : state.patientRoute) : 'login';
 
-      const backBtn = document.getElementById('patient-back-btn');
-      const pill = document.getElementById('patient-profile-pill');
-      const bnav = document.getElementById('patient-bottom-nav');
+      document.getElementById('patient-back-btn').classList.toggle('hidden', !loggedIn || route === 'home');
+      document.getElementById('patient-bottom-nav').classList.toggle('hidden', !loggedIn);
 
+      const pill = document.getElementById('patient-profile-pill');
       if (loggedIn) {
-        const p = getCurrentPatient();
         pill.classList.remove('hidden');
         pill.classList.add('flex');
-        bnav.classList.remove('hidden');
-        document.getElementById('header-code').textContent = p.id;
-        const avatarEl = document.getElementById('header-avatar');
-        avatarEl.innerHTML = state.avatarDataUrl
+        document.getElementById('header-code').textContent = state.patientId;
+        document.getElementById('header-avatar').innerHTML = state.avatarDataUrl
           ? `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover" />`
-          : p.id.slice(0, 1);
+          : state.patientId.slice(0,1);
       } else {
         pill.classList.add('hidden');
         pill.classList.remove('flex');
-        bnav.classList.add('hidden');
       }
 
-      backBtn.classList.toggle('hidden', !loggedIn || route === 'home');
-
-      // Highlight bottom nav
       document.querySelectorAll('.pnav-btn').forEach(btn => {
         const active = btn.dataset.route === route;
         btn.classList.toggle('text-onco-600', active);
@@ -710,64 +566,55 @@
       if (route === 'login') renderLogin(body);
       else if (route === 'home') renderHome(body);
       else if (route === 'learn') renderLearn(body);
+      else if (route === 'chemo') renderChemo(body);
       else if (route === 'symptoms') renderSymptoms(body);
       else if (route === 'self-care') renderSelfCare(body);
-      else if (route === 'medications') renderMedications(body);
-      else if (route === 'health-check') renderHealthCheck(body);
+      else if (route === 'qol') renderQoL(body);
+      else if (route === 'chatbot') renderChatbot(body);
 
       lucide.createIcons();
     }
 
     function renderLogin(container) {
-      document.getElementById('patient-header-sub').textContent = 'ลงทะเบียนเข้าสู่ระบบด้วยรหัสประจำตัว';
+      document.getElementById('patient-header-sub').textContent = 'เข้าสู่ระบบด้วยรหัสประจำตัวและกลุ่มโรค';
       container.innerHTML = `
-        <div class="fade-in space-y-5 pt-2">
+        <div class="fade-in space-y-4 pt-1">
           <div class="text-center space-y-1">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-onco-400 to-pink-500 text-white shadow-md mb-1">
-              <i data-lucide="heart-handshake" class="w-8 h-8"></i>
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-onco-400 to-pink-500 text-white shadow-md">
+              <i data-lucide="heart-handshake" class="w-7 h-7"></i>
             </div>
-            <h2 class="text-xl font-bold text-slate-900">ONCO CALL</h2>
-            <p class="text-xs text-slate-500">กรอกรหัสประจำตัวที่ได้รับจากพยาบาลก่อนกลับบ้าน<br/>เพื่อยืนยันตัวตนโดยไม่เปิดเผยชื่อหรือ HN</p>
+            <h2 class="text-lg font-bold text-slate-900">ONCO CALL (ผู้ป่วย & ผู้ปกครอง)</h2>
+            <p class="text-[11px] text-slate-500">ใช้ได้ตั้งแต่ผู้ป่วย Admit เพื่อศึกษาความรู้เรื่องโรคและยาเคมีบำบัด</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-sm space-y-4">
-            <!-- Avatar upload -->
-            <div class="flex flex-col items-center gap-2">
-              <label for="avatar-input" class="cursor-pointer group relative w-20 h-20 rounded-2xl border-2 border-dashed border-onco-300 hover:border-onco-500 bg-onco-50 flex flex-col items-center justify-center overflow-hidden transition">
-                <div id="avatar-preview-box" class="flex flex-col items-center justify-center text-onco-600">
+          <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-sm space-y-3.5">
+            <div class="flex flex-col items-center gap-1.5">
+              <label for="avatar-input" class="cursor-pointer w-16 h-16 rounded-2xl border-2 border-dashed border-onco-300 bg-onco-50 flex items-center justify-center overflow-hidden">
+                <div id="avatar-preview-box" class="text-onco-600 flex flex-col items-center">
                   ${state.avatarDataUrl
                     ? `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover" />`
-                    : `<i data-lucide="plus" class="w-6 h-6"></i><span class="text-[10px] font-medium mt-0.5">อัปโหลดรูป</span>`}
+                    : `<i data-lucide="plus" class="w-5 h-5"></i><span class="text-[9px] font-semibold">รูปน้อง</span>`}
                 </div>
               </label>
               <input id="avatar-input" type="file" accept="image/*" class="hidden" />
-              <span class="text-[11px] text-slate-400">ไม่บังคับ — เพิ่มรูปประจำตัวน้องได้</span>
             </div>
 
-            <!-- Code Input -->
             <div>
-              <label for="login-code-input" class="block text-xs font-semibold text-slate-700 mb-1.5">รหัสประจำตัวผู้ป่วย</label>
-              <input id="login-code-input" type="text" placeholder="เช่น T012 หรือ T1234" value="T012"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-onco-500 focus:ring-2 focus:ring-onco-100 outline-none text-center font-bold tracking-wider uppercase text-lg" />
+              <label for="login-code" class="block text-xs font-bold text-slate-700 mb-1">รหัสประจำตัว (ไม่ใช้ชื่อ/HN)</label>
+              <input id="login-code" type="text" value="T012" placeholder="เช่น T012"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-onco-500 outline-none text-center font-bold uppercase tracking-wider text-base" />
             </div>
 
-            <button id="login-save-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-onco-500 to-pink-500 hover:from-onco-600 hover:to-pink-600 text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
-              บันทึกและเข้าสู่เมนูหลัก
+            <div>
+              <label for="login-disease" class="block text-xs font-bold text-slate-700 mb-1">กลุ่มโรค (จับคู่ยาเคมีบำบัดอัตโนมัติ)</label>
+              <select id="login-disease" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:border-onco-500 outline-none">
+                ${DISEASES.map(d => `<option value="${d.id}" ${d.id === state.diseaseId ? 'selected' : ''}>${d.name}</option>`).join('')}
+              </select>
+            </div>
+
+            <button id="login-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-onco-500 to-pink-500 text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+              เข้าสู่เมนูหลัก
             </button>
-          </div>
-
-          <!-- Demo Quick Chips -->
-          <div class="bg-slate-100/80 rounded-2xl p-3.5 space-y-2">
-            <div class="text-[11px] font-semibold text-slate-600 flex items-center gap-1">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-onco-500"></i> รหัสตัวอย่างสำหรับทดสอบ (กดเลือกได้เลย)
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${state.patients.slice(0, 4).map(p => `
-                <button data-code="${p.id}" class="demo-code-chip px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-onco-400 text-xs font-semibold text-slate-700 transition">
-                  ${p.id} <span class="text-[10px] font-normal text-slate-400">(${p.treatment})</span>
-                </button>
-              `).join('')}
-            </div>
           </div>
         </div>
       `;
@@ -779,500 +626,399 @@
         reader.onload = () => {
           state.avatarDataUrl = reader.result;
           saveState();
-          const box = document.getElementById('avatar-preview-box');
-          box.innerHTML = `<img src="${reader.result}" class="w-full h-full object-cover" />`;
+          document.getElementById('avatar-preview-box').innerHTML = `<img src="${reader.result}" class="w-full h-full object-cover" />`;
         };
         reader.readAsDataURL(file);
       });
 
-      document.querySelectorAll('.demo-code-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('login-code-input').value = btn.dataset.code;
-        });
-      });
-
-      document.getElementById('login-save-btn').addEventListener('click', () => {
-        const code = document.getElementById('login-code-input').value.trim().toUpperCase();
-        if (!code) {
-          showToast('กรุณากรอกรหัสประจำตัวผู้ป่วย', 'warning');
-          return;
-        }
-        let patient = state.patients.find(p => p.id.toUpperCase() === code);
-        if (!patient) {
-          patient = {
-            id: code,
-            treatment: 'Chemo',
-            allergy: 'ยังไม่ระบุ',
-            meds: { morning: ['Vitamin D 20000 IU (1 เม็ด)'], noon: [], evening: ['Ondansetron (เมื่อคลื่นไส้)'], bedtime: [] },
-            appointments: [{ date: '2027-01-10', activity: 'OPD กุมาร 5 ติดตามอาการ' }],
-            status: { D1: 'grey', M: 'grey', E: 'grey', T: 'grey', H: 'grey', O: 'grey', D2: 'grey' },
-            issue: 'ผู้ป่วยใหม่ — รอรับข้อมูลการประเมิน',
-            lastUpdated: nowTimeLabel(),
-            latestSymptom: null, latestMedLog: null, readiness: null, wellness: {}
-          };
-          state.patients.unshift(patient);
-          syncToSheet({ action: 'upsert_patient', ...patient });
-          showToast(`สร้างรหัสผู้ป่วยใหม่ ${code} แล้ว`, 'info');
-        } else {
-          showToast(`ยินดีต้อนรับรหัส ${code}`, 'success');
-        }
-        state.currentPatientId = patient.id;
-        state.patientRoute = 'home';
+      document.getElementById('login-btn').addEventListener('click', () => {
+        const code = document.getElementById('login-code').value.trim().toUpperCase();
+        if (!code) { showToast('กรุณากรอกรหัสประจำตัว', 'warning'); return; }
+        state.patientId = code;
+        state.diseaseId = document.getElementById('login-disease').value;
+        state.patientRoute = state.pendingRoute || 'home';
+        state.pendingRoute = null;
         saveState();
-        renderPatientShell();
+        showToast(`ยินดีต้อนรับรหัส ${code}`, 'success');
+        render();
       });
     }
 
     function renderHome(container) {
-      const p = getCurrentPatient();
-      document.getElementById('patient-header-sub').textContent = `เมนูหลัก • รหัส ${p.id}`;
-      const overall = getOverallStatus(p);
-      const statusText = {
-        green: { label: 'ปกติ / ไม่มีประเด็นเพิ่มเติม', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'dot-green' },
-        yellow: { label: 'ควรติดตามอาการเพิ่มเติม', cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'dot-yellow' },
-        red: { label: 'พบอาการเร่งด่วน กรุณาติดต่อ รพ.', cls: 'bg-red-50 text-red-700 border-red-200', dot: 'dot-red' },
-        grey: { label: 'ยังไม่มีข้อมูลประเมินวันนี้', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'dot-grey' }
-      }[overall];
+      const d = getDisease();
+      const st = getStatusBadgeInfo(state.overallStatus);
+      document.getElementById('patient-header-sub').textContent = `เมนูหลัก • ${d.short}`;
 
       container.innerHTML = `
         <div class="fade-in space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="bg-white rounded-2xl border border-pink-100 p-3 flex items-center justify-between gap-2 shadow-sm">
             <div>
-              <div class="text-xs text-slate-500">สถานะล่าสุดของคุณ</div>
-              <div class="inline-flex items-center gap-1.5 mt-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusText.cls}">
-                <span class="w-2 h-2 rounded-full ${statusText.dot}"></span>
-                ${statusText.label}
+              <div class="text-[10px] text-slate-400">ผลการประเมินล่าสุด</div>
+              <div class="inline-flex items-center gap-1.5 mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">
+                <span class="w-2 h-2 rounded-full ${st.dot}"></span> ${st.label}
               </div>
             </div>
             <div class="text-right">
-              <div class="text-[10px] text-slate-400">แผนการรักษา</div>
-              <div class="text-xs font-bold text-onco-600">${p.treatment}</div>
+              <div class="text-[10px] text-slate-400">รหัสผู้ป่วย</div>
+              <div class="text-xs font-bold text-onco-600">${state.patientId}</div>
             </div>
           </div>
 
-          <!-- 6 Rich Menu Grid (Exact match to Draft Page 2) -->
           <div class="grid grid-cols-2 gap-3">
-            <button data-route="learn" class="home-card group bg-gradient-to-br from-softblue-50 to-indigo-50 hover:from-indigo-50 hover:to-indigo-100 border border-indigo-100 rounded-2xl p-3.5 text-left transition shadow-sm active:scale-[0.98]">
-              <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center mb-2.5">
+            <button data-route="learn" class="home-tile bg-gradient-to-br from-softblue-50 to-indigo-50 border border-indigo-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center mb-2">
                 <i data-lucide="book-open-check" class="w-5 h-5"></i>
               </div>
-              <div class="text-[10px] font-bold text-indigo-600 mb-0.5">D • เรียนรู้ก่อนกลับบ้าน</div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">ความรู้เกี่ยวกับโรค</div>
+              <div class="text-[10px] font-bold text-indigo-600">Diseases + เกม</div>
+              <div class="text-xs font-bold text-slate-800">ความรู้เรื่องโรค</div>
             </button>
 
-            <button data-route="symptoms" class="home-card group bg-gradient-to-br from-softblue-50 to-pink-50 hover:from-pink-50 hover:to-pink-100 border border-pink-100 rounded-2xl p-3.5 text-left transition shadow-sm active:scale-[0.98]">
-              <div class="w-10 h-10 rounded-xl bg-onco-500/10 text-onco-600 flex items-center justify-center mb-2.5">
+            <button data-route="chemo" class="home-tile bg-gradient-to-br from-softblue-50 to-amber-50 border border-amber-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-2">
+                <i data-lucide="flask-conical" class="w-5 h-5"></i>
+              </div>
+              <div class="text-[10px] font-bold text-amber-600">Protocol ของฉัน</div>
+              <div class="text-xs font-bold text-slate-800">ยาเคมีบำบัด & SE</div>
+            </button>
+
+            <button data-route="symptoms" class="home-tile bg-gradient-to-br from-softblue-50 to-pink-50 border border-pink-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-onco-500/10 text-onco-600 flex items-center justify-center mb-2">
                 <i data-lucide="stethoscope" class="w-5 h-5"></i>
               </div>
-              <div class="text-[10px] font-bold text-onco-600 mb-0.5">H/T • ทำทุกวัน</div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">ประเมินอาการวันนี้</div>
+              <div class="text-[10px] font-bold text-onco-600">PeNAT • Pain 0–10</div>
+              <div class="text-xs font-bold text-slate-800">ประเมินอาการรายวัน</div>
             </button>
 
-            <button data-route="self-care" class="home-card group bg-gradient-to-br from-softblue-50 to-teal-50 hover:from-teal-50 hover:to-teal-100 border border-teal-100 rounded-2xl p-3.5 text-left transition shadow-sm active:scale-[0.98]">
-              <div class="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 flex items-center justify-center mb-2.5">
-                <i data-lucide="home" class="w-5 h-5"></i>
+            <button data-route="self-care" class="home-tile bg-gradient-to-br from-softblue-50 to-teal-50 border border-teal-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 flex items-center justify-center mb-2">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
               </div>
-              <div class="text-[10px] font-bold text-teal-600 mb-0.5">E/H/D • ดูแลที่บ้าน</div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">การปฏิบัติตัวหลังกลับบ้าน</div>
+              <div class="text-[10px] font-bold text-teal-600">คลิป & เกมอาหาร</div>
+              <div class="text-xs font-bold text-slate-800">ดูแลตัวเองที่บ้าน</div>
             </button>
 
-            <button data-route="medications" class="home-card group bg-gradient-to-br from-softblue-50 to-amber-50 hover:from-amber-50 hover:to-amber-100 border border-amber-100 rounded-2xl p-3.5 text-left transition shadow-sm active:scale-[0.98]">
-              <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-2.5">
-                <i data-lucide="pill" class="w-5 h-5"></i>
+            <button data-route="qol" class="home-tile bg-gradient-to-br from-softblue-50 to-purple-50 border border-purple-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-2">
+                <i data-lucide="smile-plus" class="w-5 h-5"></i>
               </div>
-              <div class="text-[10px] font-bold text-amber-600 mb-0.5">M/O • ยาและการนัดหมาย</div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">ติดตามหลังกลับบ้าน</div>
+              <div class="text-[10px] font-bold text-purple-600">แนวทาง PedsQL</div>
+              <div class="text-xs font-bold text-slate-800">คุณภาพชีวิต (QoL)</div>
             </button>
 
-            <button data-route="health-check" class="home-card group bg-gradient-to-br from-softblue-50 to-purple-50 hover:from-purple-50 hover:to-purple-100 border border-purple-100 rounded-2xl p-3.5 text-left transition shadow-sm active:scale-[0.98]">
-              <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-2.5">
-                <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+            <button data-route="chatbot" class="home-tile bg-gradient-to-br from-softblue-50 to-sky-50 border border-sky-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center mb-2">
+                <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
               </div>
-              <div class="text-[10px] font-bold text-purple-600 mb-0.5">E/H • บันทึกสุขภาพ</div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">ประเมินความพร้อม & ภาวะแทรกซ้อน</div>
+              <div class="text-[10px] font-bold text-sky-600">Chatbot</div>
+              <div class="text-xs font-bold text-slate-800">ถาม-ตอบด่วน</div>
             </button>
-
-            <a href="tel:053935885" id="emergency-call-card" class="group bg-gradient-to-br from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white rounded-2xl p-3.5 text-left transition shadow-md active:scale-[0.98] flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">
-                  <i data-lucide="alert-triangle" class="w-3 h-3"></i> WARNING
-                </span>
-                <i data-lucide="phone-call" class="w-5 h-5"></i>
-              </div>
-              <div class="mt-3">
-                <div class="text-[10px] text-red-100">หอผู้ป่วยกุมาร 5</div>
-                <div class="text-sm sm:text-base font-bold tracking-wide">053 935 885</div>
-              </div>
-            </a>
           </div>
 
-          <!-- Next Appointment Banner -->
-          ${p.appointments && p.appointments.length ? `
-            <div class="bg-white border border-pink-100 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
-              <div class="w-10 h-10 rounded-xl bg-onco-100 text-onco-600 flex items-center justify-center shrink-0">
-                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="text-[10px] font-bold text-onco-600">นัดหมายครั้งถัดไป</div>
-                <div class="text-xs font-bold text-slate-800 truncate">${p.appointments[0].date}</div>
-                <div class="text-[11px] text-slate-500 truncate">${p.appointments[0].activity}</div>
-              </div>
+          <a href="tel:053935885" class="flex items-center justify-between bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-2xl p-4 shadow-md active:scale-[0.98] transition">
+            <div>
+              <div class="text-[10px] font-bold bg-white/20 inline-block px-2 py-0.5 rounded-full mb-1">WARNING • ฉุกเฉิน</div>
+              <div class="text-sm font-bold">โทรหอผู้ป่วยกุมาร 5</div>
+              <div class="text-lg font-bold tracking-wider">053 935 885</div>
             </div>
-          ` : ''}
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+              <i data-lucide="phone-call" class="w-6 h-6"></i>
+            </div>
+          </a>
+
+          <div class="text-[10px] text-slate-400 text-center leading-relaxed">
+            * ระบบนี้พัฒนาต่อยอดจากแนวปฏิบัติเดิมของหอผู้ป่วยกุมาร 5<br/>
+            สำหรับครอบครัวที่ไม่มีสมาร์ทโฟน สามารถรับเอกสารคู่มือและติดตามทางโทรศัพท์ร่วมกันได้
+          </div>
         </div>
       `;
 
-      document.querySelectorAll('.home-card').forEach(btn => {
-        btn.addEventListener('click', () => navigatePatient(btn.dataset.route));
-      });
-      document.getElementById('emergency-call-card').addEventListener('click', () => {
-        showToast('กำลังเปิดหน้ากดโทรออกไปยัง 053 935 885', 'danger');
+      document.querySelectorAll('.home-tile').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.dataset.route));
       });
     }
 
     function renderLearn(container) {
-      document.getElementById('patient-header-sub').textContent = 'D • เรียนรู้ก่อนกลับบ้าน';
-      const selected = DISEASES.find(d => d.id === state.selectedDiseaseId);
-
-      if (selected) {
-        container.innerHTML = `
-          <div class="fade-in space-y-4">
-            <button id="back-disease-list" class="inline-flex items-center gap-1 text-xs font-semibold text-onco-600 hover:underline">
-              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับรายการโรค
-            </button>
-
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-              <div class="bg-gradient-to-br from-slate-800 to-slate-900 aspect-video flex flex-col items-center justify-center text-white p-4 relative">
-                <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur flex items-center justify-center mb-2">
-                  <i data-lucide="play" class="w-7 h-7 fill-white"></i>
-                </div>
-                <div class="font-bold text-sm text-center">วิดีโอสอนความรู้เรื่องโรค ${selected.name}</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">ความยาวประมาณ ${selected.duration} นาที (ตัวอย่าง Placeholder)</div>
-              </div>
-              <div class="p-4 space-y-3">
-                <div>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${selected.color}">${selected.group}</span>
-                  <h3 class="font-bold text-base text-slate-900 mt-1">${selected.name}</h3>
-                  <p class="text-xs text-slate-600 mt-0.5">${selected.summary}</p>
-                </div>
-                <ul class="space-y-1.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl">
-                  ${selected.points.map(pt => `<li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500 mt-0.5 shrink-0"></i><span>${pt}</span></li>`).join('')}
-                </ul>
-              </div>
-            </div>
-
-            <!-- Post-video Q&A -->
-            <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-sm space-y-3">
-              <div class="text-xs font-bold text-onco-600 flex items-center gap-1.5">
-                <i data-lucide="help-circle" class="w-4 h-4"></i> ถาม–ตอบหลังดูคลิปเสร็จ
-              </div>
-              <div class="text-xs font-semibold text-slate-800">${selected.question}</div>
-              <div class="space-y-2">
-                ${selected.options.map((opt, idx) => `
-                  <button data-idx="${idx}" class="quiz-opt-btn w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-onco-400 text-xs transition">
-                    ${opt}
-                  </button>
-                `).join('')}
-              </div>
-              <div id="quiz-feedback" class="hidden text-xs font-semibold p-2.5 rounded-xl"></div>
-            </div>
-          </div>
-        `;
-
-        document.getElementById('back-disease-list').addEventListener('click', () => {
-          state.selectedDiseaseId = null;
-          renderPatientShell();
-        });
-
-        document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.dataset.idx);
-            const fb = document.getElementById('quiz-feedback');
-            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-amber-50', 'text-amber-700');
-            if (idx === selected.correct) {
-              fb.classList.add('bg-emerald-50', 'text-emerald-700');
-              fb.textContent = '✅ ถูกต้อง! บันทึกความคืบหน้าการเรียนรู้เรียบร้อยแล้ว';
-              state.learnCompleted[selected.id] = true;
-              const p = getCurrentPatient();
-              p.status.D1 = 'green';
-              saveState();
-              syncToSheet({ action: 'mark_learned', patient_id: p.id, disease: selected.name });
-              showToast('อัปเดตสถานะการเรียนรู้ (D) เรียบร้อย', 'success');
-            } else {
-              fb.classList.add('bg-amber-50', 'text-amber-700');
-              fb.textContent = 'ลองทบทวนคำตอบอีกครั้งนะครับ ข้อแรกคือสิ่งที่ควรสังเกตเป็นพิเศษ';
-            }
-          });
-        });
-        return;
-      }
-
+      const d = getDisease();
+      document.getElementById('patient-header-sub').textContent = 'ความรู้เรื่องโรค (3 กลุ่มหลัก)';
       container.innerHTML = `
-        <div class="fade-in space-y-3">
-          <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3.5 text-xs text-indigo-900">
-            <div class="font-bold mb-0.5">ความรู้เกี่ยวกับโรค (วิดีโอ 3–5 นาที)</div>
-            <div class="text-indigo-700">เลือกโรคเพื่อดูความหมาย อาการ สาเหตุ และแนวทางการรักษา พร้อมคำถามทบทวน</div>
+        <div class="fade-in space-y-4">
+          <!-- Disease Selector (3 core groups per advisor feedback) -->
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            ${DISEASES.map(item => `
+              <button data-did="${item.id}" class="dis-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${item.id === state.diseaseId ? 'bg-indigo-600 text-white shadow' : 'bg-white border border-slate-200 text-slate-600'}">
+                ${item.short}
+              </button>
+            `).join('')}
           </div>
-          <div class="space-y-2.5">
-            ${DISEASES.map(d => {
-              const done = Boolean(state.learnCompleted[d.id]);
-              return `
-                <button data-disease="${d.id}" class="disease-item-btn w-full bg-white hover:bg-pink-50/40 border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-sm">
-                  <div class="w-11 h-11 rounded-xl ${d.color} flex items-center justify-center font-bold text-xs shrink-0">
-                    ${d.duration}
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
-                      ${d.name}
-                      ${done ? '<span class="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full">ดูแล้ว</span>' : ''}
-                    </div>
-                    <div class="text-[11px] text-slate-500 truncate">${d.group}</div>
-                  </div>
-                  <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                </button>
-              `;
-            }).join('')}
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-br from-slate-800 to-slate-900 aspect-video flex flex-col items-center justify-center text-white p-4 text-center">
+              <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mb-2">
+                <i data-lucide="video" class="w-6 h-6"></i>
+              </div>
+              <div class="text-sm font-bold">${d.name}</div>
+              <div class="text-[11px] text-amber-300 mt-1">⏳ ${d.videoStatus}</div>
+            </div>
+            <div class="p-4 space-y-2.5 text-xs">
+              ${d.points.map(pt => `<div class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500 mt-0.5 shrink-0"></i><span>${pt}</span></div>`).join('')}
+            </div>
+          </div>
+
+          <!-- True/False Mini Game after watching -->
+          <div id="disease-quiz-box"></div>
+        </div>
+      `;
+
+      document.querySelectorAll('.dis-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.diseaseId = btn.dataset.did;
+          saveState();
+          render();
+        });
+      });
+
+      renderTrueFalseGame(document.getElementById('disease-quiz-box'), `เกมถูก-ผิด หลังดูคลิป ${d.short}`, d.quiz, d.id);
+    }
+
+    function renderTrueFalseGame(targetEl, title, items, quizKey) {
+      const done = Boolean(state.quizDone[quizKey]);
+      targetEl.innerHTML = `
+        <div class="bg-white rounded-2xl border border-pink-100 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-onco-600 flex items-center gap-1.5">
+              <i data-lucide="gamepad-2" class="w-4 h-4"></i> ${title}
+            </div>
+            ${done ? '<span class="text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full">ผ่านแล้ว</span>' : ''}
+          </div>
+          <div class="space-y-3">
+            ${items.map((item, idx) => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
+                <div class="text-xs font-semibold text-slate-800">${idx + 1}. ${item.q}</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button data-qidx="${idx}" data-ans="true" class="tf-btn py-1.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 text-xs font-bold text-slate-700 transition">✅ ถูก</button>
+                  <button data-qidx="${idx}" data-ans="false" class="tf-btn py-1.5 rounded-lg border border-slate-200 bg-white hover:border-red-400 text-xs font-bold text-slate-700 transition">❌ ผิด</button>
+                </div>
+                <div id="tf-fb-${quizKey}-${idx}" class="hidden text-[11px] font-medium p-2 rounded-lg"></div>
+              </div>
+            `).join('')}
           </div>
         </div>
       `;
 
-      document.querySelectorAll('.disease-item-btn').forEach(btn => {
+      targetEl.querySelectorAll('.tf-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.selectedDiseaseId = btn.dataset.disease;
-          renderPatientShell();
+          const idx = Number(btn.dataset.qidx);
+          const pick = btn.dataset.ans === 'true';
+          const item = items[idx];
+          const fb = document.getElementById(`tf-fb-${quizKey}-${idx}`);
+          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-amber-50', 'text-amber-800');
+          if (pick === item.answer) {
+            fb.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb.textContent = 'เก่งมาก! ' + item.explain;
+            state.quizDone[quizKey] = true;
+            saveState();
+            syncToSheet({ action: 'log_quiz', patient_id: state.patientId, topic: quizKey, result: 'ผ่าน' });
+          } else {
+            fb.classList.add('bg-amber-50', 'text-amber-800');
+            fb.textContent = 'ลองอีกครั้งนะครับ — ' + item.explain;
+          }
         });
       });
     }
 
-    function renderSymptoms(container) {
-      document.getElementById('patient-header-sub').textContent = 'H/T • ประเมินอาการวันนี้';
+    function renderChemo(container) {
+      const d = getDisease();
+      document.getElementById('patient-header-sub').textContent = 'ยาเคมีบำบัดตาม Protocol';
       container.innerHTML = `
-        <div class="fade-in space-y-4">
-          <div class="bg-pink-50 border border-pink-100 rounded-2xl p-3.5 text-xs text-pink-900">
-            <div class="font-bold">วันนี้น้องมีอาการอย่างไรบ้าง? (ทำทุกวัน)</div>
-            <div class="text-pink-700 mt-0.5">กดส่งแล้วระบบจะแสดงคำแนะนำตามอาการ และส่งข้อมูลไปยัง Dashboard ของพยาบาลทันที</div>
+        <div class="fade-in space-y-3.5">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs space-y-1">
+            <div class="font-bold text-amber-900">จับคู่โรค → ยาเคมีบำบัด: ${d.short}</div>
+            <div class="text-amber-800 text-[11px]">${d.protocolName}</div>
+            <div class="text-[10px] text-amber-700">(* ข้อมูลตัวอย่าง — รอยืนยันรายการยาและรูปถ่ายจริงจากวอร์ดกุมาร 5)</div>
           </div>
 
-          <form id="symptom-form" class="space-y-2.5">
-            ${SYMPTOMS_LIST.map(s => `
-              <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2 shadow-sm">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="text-xs sm:text-sm font-semibold text-slate-800">${s.label}</div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <label class="cursor-pointer">
-                      <input type="radio" name="sym_${s.id}" value="yes" class="peer hidden sym-radio" data-id="${s.id}" />
-                      <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-500 peer-checked:bg-onco-500 peer-checked:text-white peer-checked:border-onco-500 transition">มี</span>
-                    </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="sym_${s.id}" value="no" checked class="peer hidden sym-radio" data-id="${s.id}" />
-                      <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-500 peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 transition">ไม่มี</span>
-                    </label>
+          <div class="space-y-3">
+            ${d.meds.map((m, idx) => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <div class="w-16 h-16 rounded-xl bg-slate-100 border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 shrink-0 text-center p-1">
+                    <i data-lucide="camera" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[8px] leading-tight">รอรูปยาจริง</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-amber-600">ยาเคมีตัวที่ ${idx + 1}</div>
+                    <div class="font-bold text-sm text-slate-900">${m.name}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${m.photoNote}</div>
                   </div>
                 </div>
-
-                <div id="extra_${s.id}" class="hidden pt-2 border-t border-slate-100 space-y-2">
-                  ${s.hasCount ? `
-                    <div class="flex items-center gap-2 text-xs">
-                      <span class="text-slate-600">จำนวน:</span>
-                      <input type="number" min="1" max="50" id="count_${s.id}" placeholder="1" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-center font-bold" />
-                      <span class="text-slate-600">${s.unit}</span>
-                    </div>
-                  ` : ''}
-                  ${s.hasPain ? `
-                    <div class="space-y-1">
-                      <div class="flex items-center justify-between text-xs">
-                        <span class="font-semibold text-slate-700">Pain Score (0–10)</span>
-                        <span id="pain-val" class="font-bold px-2 py-0.5 rounded-full bg-onco-100 text-onco-700">3</span>
-                      </div>
-                      <input id="pain-slider" type="range" min="0" max="10" value="3" class="w-full accent-onco-500" />
-                      <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>0 ไม่ปวด</span><span>5 ปานกลาง</span><span>10 ปวดมากสุด</span>
-                      </div>
-                    </div>
-                  ` : ''}
+                <div class="text-xs space-y-1.5 pt-2 border-t border-slate-100">
+                  <div><strong class="text-slate-800">ช่วยเรื่องอะไร:</strong> <span class="text-slate-600">${m.role}</span></div>
+                  <div><strong class="text-rose-700">ผลข้างเคียง (SE):</strong> <span class="text-slate-600">${m.se}</span></div>
                 </div>
               </div>
             `).join('')}
-
-            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-onco-500 to-pink-500 hover:from-onco-600 hover:to-pink-600 text-white font-bold text-sm shadow-md transition">
-              Submit บันทึกอาการและรับคำแนะนำ
-            </button>
-          </form>
-
-          <div id="symptom-result" class="hidden space-y-2.5"></div>
+          </div>
         </div>
       `;
+    }
 
-      document.querySelectorAll('.sym-radio').forEach(r => {
-        r.addEventListener('change', () => {
-          const extra = document.getElementById('extra_' + r.dataset.id);
-          if (extra) extra.classList.toggle('hidden', r.value !== 'yes');
-        });
+    function renderSymptoms(container) {
+      document.getElementById('patient-header-sub').textContent = 'ประเมินอาการรายวัน (เครื่องมือมาตรฐาน)';
+      container.innerHTML = `
+        <form id="sym-v3-form" class="fade-in space-y-3.5">
+          <!-- 1. Pain Score 0-10 ONLY (ตัดจำนวนครั้งปวดออกแล้ว) -->
+          <div class="bg-white rounded-2xl border border-pink-100 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-900">1. ความปวด (Pain Score / NRS)</div>
+                <div class="text-[10px] text-slate-500">เลือกเฉพาะระดับความปวด (ไม่ต้องกรอกจำนวนครั้ง)</div>
+              </div>
+              <span id="pain-v3-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">0/10</span>
+            </div>
+            <input id="pain-v3-slider" type="range" min="0" max="10" value="0" class="w-full accent-onco-500" />
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span>0 ไม่ปวด</span><span>4–6 ปานกลาง</span><span>7–10 รุนแรง</span>
+            </div>
+          </div>
+
+          <!-- 2. Nausea using PeNAT (1-4) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="text-xs font-bold text-slate-900">2. อาการคลื่นไส้ <span class="text-[10px] font-semibold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded">PeNAT 1–4</span></div>
+            <div class="grid grid-cols-1 gap-1.5">
+              ${PENAT_LEVELS.map((lv, i) => `
+                <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer text-xs">
+                  <input type="radio" name="penat" value="${lv.score}" ${i === 0 ? 'checked' : ''} class="accent-onco-500" />
+                  <span>${lv.emoji} ${lv.label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 3. Vomiting using CTCAE Grading -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="text-xs font-bold text-slate-900">3. อาการอาเจียน <span class="text-[10px] font-semibold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">CTCAE Grading</span></div>
+            <div class="grid grid-cols-1 gap-1.5">
+              ${VOMIT_GRADES.map((g, i) => `
+                <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer text-xs">
+                  <input type="radio" name="vomit_grade" value="${g.grade}" ${i === 0 ? 'checked' : ''} class="accent-onco-500" />
+                  <span>${g.label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 4. Other Symptoms -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="text-xs font-bold text-slate-900 mb-1">4. อาการอื่นๆ ที่ต้องเฝ้าระวังวันนี้</div>
+            ${OTHER_SYMPTOMS.map(s => `
+              <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+                <span class="text-xs text-slate-700">${s.label}</span>
+                <div class="flex gap-1 shrink-0">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="os_${s.id}" value="yes" class="peer hidden" />
+                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 peer-checked:bg-onco-500 peer-checked:text-white peer-checked:border-onco-500">มี</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="os_${s.id}" value="no" checked class="peer hidden" />
+                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500">ไม่มี</span>
+                  </label>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-onco-500 to-pink-500 text-white font-bold text-sm shadow-md">
+            ส่งแบบประเมินอาการวันนี้
+          </button>
+
+          <div id="sym-v3-result" class="hidden"></div>
+        </form>
+      `;
+
+      const slider = document.getElementById('pain-v3-slider');
+      const badge = document.getElementById('pain-v3-badge');
+      slider.addEventListener('input', () => {
+        const v = Number(slider.value);
+        badge.textContent = `${v}/10`;
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold ' + (
+          v >= 7 ? 'bg-red-100 text-red-700' : (v >= 4 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')
+        );
       });
 
-      const ps = document.getElementById('pain-slider');
-      if (ps) {
-        ps.addEventListener('input', () => {
-          document.getElementById('pain-val').textContent = ps.value;
-        });
-      }
-
-      document.getElementById('symptom-form').addEventListener('submit', (e) => {
+      document.getElementById('sym-v3-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const checked = [];
-        let hasRed = false;
-        let hasYellow = false;
-        let painScore = 0;
+        const painScore = Number(slider.value);
+        const penat = Number(document.querySelector('input[name="penat"]:checked')?.value || 1);
+        const vomitGrade = Number(document.querySelector('input[name="vomit_grade"]:checked')?.value || 0);
 
-        SYMPTOMS_LIST.forEach(s => {
-          const val = document.querySelector(`input[name="sym_${s.id}"]:checked`)?.value;
+        let status = 'green';
+        const notes = [];
+        const advices = [];
+
+        if (painScore >= 7) { status = 'red'; notes.push(`ปวด ${painScore}/10`); advices.push('ความปวดรุนแรง (≥7/10) ควรรีบติดต่อหอผู้ป่วยเพื่อพิจารณาปรับยาระงับปวด'); }
+        else if (painScore >= 4) { if (status === 'green') status = 'yellow'; notes.push(`ปวด ${painScore}/10`); advices.push('ความปวดปานกลาง ให้ยาตามแผนและประเมินซ้ำ'); }
+
+        if (penat >= 4) { status = 'red'; notes.push(`PeNAT ${penat}`); advices.push('คลื่นไส้รุนแรง (PeNAT 4) ควรติดต่อพยาบาล 053 935 885'); }
+        else if (penat >= 2) { if (status === 'green') status = 'yellow'; notes.push(`PeNAT ${penat}`); advices.push('แบ่งอาหารมื้อเล็กๆ จิบน้ำบ่อยๆ และสังเกตอาการต่อเนื่อง'); }
+
+        if (vomitGrade >= 3) { status = 'red'; notes.push(`อาเจียน Grade ${vomitGrade}`); advices.push('อาเจียน ≥ 6 ครั้ง/24 ชม. เสี่ยงขาดน้ำ รีบติดต่อ รพ.ทันที'); }
+        else if (vomitGrade >= 1) { if (status === 'green') status = 'yellow'; notes.push(`อาเจียน Grade ${vomitGrade}`); advices.push('จิบเกลือแร่ชดเชยและบันทึกอาการต่อเนื่อง'); }
+
+        OTHER_SYMPTOMS.forEach(s => {
+          const val = document.querySelector(`input[name="os_${s.id}"]:checked`)?.value;
           if (val === 'yes') {
-            const cnt = s.hasCount ? (document.getElementById(`count_${s.id}`)?.value || '1') : '';
-            if (s.hasPain) painScore = Number(document.getElementById('pain-slider')?.value || 0);
-            checked.push({ ...s, count: cnt });
-            if (s.severity === 'red') hasRed = true;
-            else hasYellow = true;
+            notes.push(s.label);
+            advices.push(s.advice);
+            if (s.severity === 'red') status = 'red';
+            else if (status === 'green') status = 'yellow';
           }
         });
 
-        const p = getCurrentPatient();
-        const color = hasRed ? 'red' : (hasYellow ? 'yellow' : 'green');
-        p.status.T = color;
-        p.status.H = hasRed ? 'red' : (hasYellow ? 'yellow' : 'green');
-        p.lastUpdated = nowTimeLabel();
-        p.issue = checked.length
-          ? checked.map(c => c.label.replace(/^\d+\.\s*/, '') + (c.count ? ` (${c.count} ${c.unit})` : '')).join(', ')
-          : 'ไม่มีอาการผิดปกติในวันนี้';
-        p.latestSymptom = {
-          symptoms: checked.map(c => c.id),
-          painScore,
-          note: p.issue,
-          time: p.lastUpdated
-        };
+        state.overallStatus = status;
+        state.lastUpdated = nowLabel();
+        state.lastSymptomSummary = notes.length ? notes.join(', ') : 'ไม่มีอาการผิดปกติ';
         saveState();
-        const flags = { pain_score: painScore };
-        SYMPTOMS_LIST.forEach(s => {
-          const v = document.querySelector(`input[name="sym_${s.id}"]:checked`)?.value;
-          flags[s.id] = (v === 'yes') ? 'มี' : 'ไม่มี';
-          if (s.hasCount && v === 'yes') {
-            const cVal = Number(document.getElementById(`count_${s.id}`)?.value || 1);
-            if (s.id === 'nausea') flags.nausea_count = cVal;
-            if (s.id === 'pain') flags.pain_count = cVal;
-            if (s.id === 'diarrhea') flags.diarrhea_count = cVal;
-            if (s.id === 'constipation') flags.constipation_days = cVal;
-          }
-        });
-        syncToSheet({ action: 'log_symptoms', patient_id: p.id, flags, computed_status: color, notes: p.issue });
 
-        const res = document.getElementById('symptom-result');
-        res.classList.remove('hidden');
-        if (checked.length === 0) {
-          res.innerHTML = `
-            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-900 space-y-1.5 fade-in">
-              <div class="font-bold text-sm">🟢 ยอดเยี่ยม! วันนี้น้องไม่มีอาการผิดปกติ</div>
-              <div class="text-xs">ส่งข้อมูลเข้า Dashboard พยาบาลเรียบร้อยแล้ว ดูแลสุขภาพตามปกติและอย่าลืมทานยาให้ตรงเวลานะครับ</div>
+        syncToSheet({
+          action: 'log_symptoms_v3',
+          patient_id: state.patientId,
+          pain_score: painScore,
+          penat_score: penat,
+          vomit_grade: vomitGrade,
+          computed_status: status,
+          notes: state.lastSymptomSummary,
+        });
+
+        const stInfo = getStatusBadgeInfo(status);
+        const resEl = document.getElementById('sym-v3-result');
+        resEl.classList.remove('hidden');
+        resEl.innerHTML = `
+          <div class="rounded-2xl border p-4 space-y-2.5 fade-in ${stInfo.cls}">
+            <div class="font-bold text-sm flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full ${stInfo.dot}"></span>
+              ผลแปล: ${stInfo.label}
             </div>
-          `;
-          showToast('บันทึกอาการแล้ว — สถานะปกติ (สีเขียว)', 'success');
-        } else {
-          res.innerHTML = `
-            <div class="${hasRed ? 'bg-red-50 border-red-200 text-red-900' : 'bg-amber-50 border-amber-200 text-amber-900'} border rounded-2xl p-4 space-y-3 fade-in">
-              <div class="font-bold text-sm">
-                ${hasRed ? '🔴 พบอาการเร่งด่วน — โปรดติดต่อหอผู้ป่วยทันที' : '🟡 คำแนะนำตามอาการที่ประเมิน'}
-              </div>
-              <div class="space-y-2">
-                ${checked.map(c => `
-                  <div class="bg-white/80 rounded-xl p-2.5 text-xs">
-                    <div class="font-bold">${c.label}${c.hasPain ? ` (Pain Score: ${painScore}/10)` : ''}</div>
-                    <div class="text-slate-700 mt-0.5">${c.advice}</div>
-                  </div>
-                `).join('')}
-              </div>
-              ${hasRed ? `
-                <a href="tel:053935885" class="block w-full text-center py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs shadow">
-                  📞 โทรออกฉุกเฉิน 053 935 885
-                </a>
-              ` : ''}
-            </div>
-          `;
-          showToast(hasRed ? 'พบอาการเร่งด่วน! อัปเดต Dashboard เป็นสีแดงแล้ว' : 'บันทึกอาการแล้ว — อัปเดต Dashboard เป็นสีเหลืองแล้ว', hasRed ? 'danger' : 'warning');
-        }
-        res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            ${advices.length
+              ? `<ul class="text-xs space-y-1.5 list-disc pl-4">${advices.map(a => `<li>${a}</li>`).join('')}</ul>`
+              : '<div class="text-xs">เยี่ยมมากครับ วันนี้น้องไม่มีอาการผิดปกติ ดูแลสุขภาพตามปกติได้เลย</div>'}
+            ${status === 'red' ? `<a href="tel:053935885" class="block w-full text-center py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">📞 โทรติดตามด่วน 053 935 885</a>` : ''}
+          </div>
+        `;
+        resEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     }
 
     function renderSelfCare(container) {
-      document.getElementById('patient-header-sub').textContent = 'E/H/D • ดูแลตัวเองที่บ้าน';
+      document.getElementById('patient-header-sub').textContent = 'ดูแลตัวเองที่บ้าน (คลิป & เกม)';
       const tab = state.selfCareTab;
       container.innerHTML = `
         <div class="fade-in space-y-4">
           <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
-            <button data-sc="env" class="sc-tab py-2 rounded-lg text-xs font-bold transition ${tab === 'env' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}">สิ่งแวดล้อม</button>
-            <button data-sc="hygiene" class="sc-tab py-2 rounded-lg text-xs font-bold transition ${tab === 'hygiene' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}">สุขอนามัย</button>
-            <button data-sc="food" class="sc-tab py-2 rounded-lg text-xs font-bold transition ${tab === 'food' ? 'bg-white text-amber-700 shadow-sm' : 'text-slate-600'}">อาหาร</button>
+            <button data-sc="hygiene" class="sc-tab py-2 rounded-lg text-[11px] font-bold ${tab === 'hygiene' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}">ล้างมือ/แมสก์</button>
+            <button data-sc="env" class="sc-tab py-2 rounded-lg text-[11px] font-bold ${tab === 'env' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'}">สิ่งแวดล้อม</button>
+            <button data-sc="diet" class="sc-tab py-2 rounded-lg text-[11px] font-bold ${tab === 'diet' ? 'bg-white text-amber-700 shadow-sm' : 'text-slate-600'}">อาหาร (Diet)</button>
           </div>
-
-          ${tab === 'env' ? `
-            <div class="bg-white rounded-2xl border border-teal-100 p-4 space-y-3 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full">E • Infographic</span>
-                <i data-lucide="shield" class="w-4 h-4 text-teal-600"></i>
-              </div>
-              <h3 class="font-bold text-slate-900">การจัดบ้าน & การป้องกันการติดเชื้อ</h3>
-              <div class="grid grid-cols-1 gap-2 text-xs">
-                <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-100">
-                  <div class="font-bold text-teal-800">1. ล้างมือบ่อยๆ</div>
-                  <div class="text-slate-600 mt-0.5">ล้างมือด้วยสบู่นาน 20 วินาที ก่อนเตรียมอาหาร ก่อนทานยา และหลังเข้าห้องน้ำ</div>
-                </div>
-                <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-100">
-                  <div class="font-bold text-teal-800">2. สวมหน้ากากอนามัย</div>
-                  <div class="text-slate-600 mt-0.5">สวมแมสก์เมื่อออกนอกบ้านหรืออยู่ในที่ที่มีผู้คนแออัด หลีกเลี่ยงใกล้ชิดผู้ป่วยหวัด</div>
-                </div>
-                <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-100">
-                  <div class="font-bold text-teal-800">3. จัดบ้านให้โปร่งสะอาด</div>
-                  <div class="text-slate-600 mt-0.5">เปิดระบายอากาศ ลดฝุ่นละออง งดไม้ดอก/สัตว์เลี้ยงใกล้เตียงนอนในช่วงภูมิคุ้มกันต่ำ</div>
-                </div>
-              </div>
-            </div>
-          ` : ''}
-
-          ${tab === 'hygiene' ? `
-            <div class="bg-white rounded-2xl border border-indigo-100 overflow-hidden shadow-sm">
-              <div class="bg-gradient-to-br from-indigo-600 to-purple-600 aspect-video flex flex-col items-center justify-center text-white p-4">
-                <div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center mb-2">
-                  <i data-lucide="play" class="w-7 h-7 fill-white"></i>
-                </div>
-                <div class="font-bold text-sm">วิดีโอ: การพักผ่อน นอนหลับ การเคลื่อนไหว & ความเครียด</div>
-                <div class="text-[11px] text-indigo-100 mt-0.5">ความยาว 7:42 นาที (ตัวอย่าง Placeholder)</div>
-              </div>
-              <div class="p-4 text-xs text-slate-700 space-y-2">
-                <div class="font-bold text-slate-900">H • คำแนะนำสุขอนามัยใจและกาย</div>
-                <p>• จัดเวลานอนให้สม่ำเสมอ หลีกเลี่ยงการนอนกลางวันนานเกินไป</p>
-                <p>• ขยับร่างกายเบาๆ เท่าที่ไหว เช่น เดินรอบห้อง หรือยืดเหยียด</p>
-                <p>• พูดคุยให้กำลังใจกันในครอบครัว หากเครียดหรือกังวลบันทึกผ่านเมนู My feeling ได้</p>
-              </div>
-            </div>
-          ` : ''}
-
-          ${tab === 'food' ? `
-            <div class="bg-white rounded-2xl border border-amber-100 p-4 space-y-3 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">D • Infographic</span>
-                <i data-lucide="utensils" class="w-4 h-4 text-amber-600"></i>
-              </div>
-              <h3 class="font-bold text-slate-900">ความปลอดภัยอาหาร การเตรียม และการจัดเก็บ</h3>
-              <div class="grid grid-cols-1 gap-2.5 text-xs">
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                  <div class="font-bold text-emerald-800 mb-1">✅ อาหารที่ควรรับประทาน</div>
-                  <div class="text-slate-700">อาหารปรุงสุกใหม่สะอาดทุกมื้อ ผลไม้เปลือกหนาที่ล้างสะอาดและปอกเปลือกก่อนทาน น้ำดื่มต้มสุกหรือน้ำบรรจุขวดได้มาตรฐาน</div>
-                </div>
-                <div class="p-3 rounded-xl bg-red-50 border border-red-200">
-                  <div class="font-bold text-red-800 mb-1">❌ อาหารที่ควรหลีกเลี่ยง</div>
-                  <div class="text-slate-700">อาหารสุกๆ ดิบๆ ผักสดที่ไม่ผ่านความร้อน ผลไม้เปลือกบางที่ทานทั้งเปลือก ของหมักดอง และอาหารที่วางทิ้งไว้นอกตู้เย็นนาน</div>
-                </div>
-              </div>
-            </div>
-          ` : ''}
+          <div id="sc-content" class="space-y-4"></div>
         </div>
       `;
 
@@ -1280,617 +1026,204 @@
         btn.addEventListener('click', () => {
           state.selfCareTab = btn.dataset.sc;
           saveState();
-          renderPatientShell();
+          render();
         });
       });
-    }
 
-    function renderMedications(container) {
-      document.getElementById('patient-header-sub').textContent = 'M/O • ยาและการนัดหมาย';
-      const p = getCurrentPatient();
-      const tab = state.medTab;
-      const slots = [
-        { key: 'morning', label: 'เช้า', icon: 'sunrise' },
-        { key: 'noon', label: 'กลางวัน', icon: 'sun' },
-        { key: 'evening', label: 'เย็น', icon: 'sunset' },
-        { key: 'bedtime', label: 'ก่อนนอน', icon: 'moon' },
-      ];
-
-      container.innerHTML = `
-        <div class="fade-in space-y-4">
-          <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
-            <button data-mt="check" class="mt-tab py-2 rounded-lg text-[11px] font-bold transition ${tab === 'check' ? 'bg-white text-onco-600 shadow-sm' : 'text-slate-600'}">ยาที่ฉันได้รับ</button>
-            <button data-mt="appt" class="mt-tab py-2 rounded-lg text-[11px] font-bold transition ${tab === 'appt' ? 'bg-white text-onco-600 shadow-sm' : 'text-slate-600'}">การนัดหมาย</button>
-            <button data-mt="info" class="mt-tab py-2 rounded-lg text-[11px] font-bold transition ${tab === 'info' ? 'bg-white text-onco-600 shadow-sm' : 'text-slate-600'}">ความรู้เรื่องยา</button>
+      const content = document.getElementById('sc-content');
+      if (tab === 'hygiene') {
+        content.innerHTML = `
+          <div class="space-y-3">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 text-center space-y-1.5">
+              <i data-lucide="hand" class="w-8 h-8 mx-auto text-teal-300"></i>
+              <div class="font-bold text-sm">คลิปล้างมืออย่างถูกวิธี</div>
+              <div class="text-[11px] text-amber-300">⏳ รอคลิปจากอาจารย์</div>
+            </div>
+            <div class="bg-slate-900 text-white rounded-2xl p-5 text-center space-y-1.5">
+              <i data-lucide="shield-plus" class="w-8 h-8 mx-auto text-pink-300"></i>
+              <div class="font-bold text-sm">คลิปการสวมหน้ากากอนามัย</div>
+              <div class="text-[11px] text-amber-300">⏳ รอคลิปจากอาจารย์</div>
+            </div>
           </div>
-
-          ${tab === 'check' ? `
-            <form id="med-log-form" class="space-y-3">
-              <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3 shadow-sm">
-                <div class="text-xs font-bold text-slate-800">รายการยาของรหัส ${p.id}</div>
-                ${slots.map(sl => {
-                  const list = p.meds?.[sl.key] || [];
-                  if (!list.length) return '';
-                  return `
-                    <div class="space-y-1.5">
-                      <div class="text-[11px] font-bold text-onco-600 flex items-center gap-1">
-                        <i data-lucide="${sl.icon}" class="w-3.5 h-3.5"></i> ${sl.label}
-                      </div>
-                      ${list.map(medName => `
-                        <label class="flex items-start gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs cursor-pointer">
-                          <input type="checkbox" class="mt-0.5 rounded accent-onco-500" />
-                          <span class="text-slate-700">${medName}</span>
-                        </label>
-                      `).join('')}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-
-              <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5 shadow-sm">
-                <div class="text-xs font-bold text-slate-800">สถานะการรับประทานยาวันนี้</div>
-                <div class="space-y-1.5 text-xs">
-                  ${['รับประทานแล้ว', 'งด/ลืมกิน', 'กินไม่ตรงเวลา', 'ปัญหาในการกิน'].map((st, idx) => `
-                    <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer">
-                      <input type="radio" name="med_status" value="${st}" ${idx === 0 ? 'checked' : ''} class="accent-onco-500 med-status-radio" />
-                      <span class="font-medium text-slate-800">${st}</span>
-                    </label>
-                  `).join('')}
-                </div>
-
-                <div id="med-problem-box" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
-                  <div class="text-[11px] font-bold text-red-600">ระบุปัญหาในการกินยา (เลือกได้อันเดียว)</div>
-                  ${['อาเจียน', 'เด็กปฏิเสธกิน', 'ไม่แน่ใจขนาดยา', 'ยาหมด / ไม่มียา', 'แพทย์เปลี่ยนยา', 'อื่นๆ'].map((rs, idx) => `
-                    <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-red-50/60 text-xs cursor-pointer">
-                      <input type="radio" name="med_reason" value="${rs}" ${idx === 0 ? 'checked' : ''} class="accent-red-500" />
-                      <span>${rs}</span>
-                    </label>
-                  `).join('')}
-                </div>
-              </div>
-
-              <button type="submit" class="w-full py-3 rounded-xl bg-onco-500 hover:bg-onco-600 text-white font-bold text-sm shadow transition">
-                Save บันทึกสถานะการกินยา
-              </button>
-            </form>
-          ` : ''}
-
-          ${tab === 'appt' ? `
-            <div class="space-y-2.5">
-              ${(p.appointments || []).length ? p.appointments.map(a => `
-                <div class="bg-white rounded-2xl border border-pink-100 p-4 shadow-sm flex items-start gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-onco-100 text-onco-600 flex items-center justify-center shrink-0">
-                    <i data-lucide="calendar" class="w-5 h-5"></i>
-                  </div>
-                  <div>
-                    <div class="text-xs font-bold text-onco-600">${a.date}</div>
-                    <div class="text-xs text-slate-800 font-medium mt-0.5">${a.activity}</div>
-                    <span class="inline-block mt-1.5 text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">แจ้งเตือนอัตโนมัติก่อนวันนัด</span>
-                  </div>
-                </div>
-              `).join('') : '<div class="text-center text-xs text-slate-400 py-8">ยังไม่มีรายการนัดหมาย</div>'}
+        `;
+      } else if (tab === 'env') {
+        content.innerHTML = `
+          <div class="bg-white rounded-2xl border border-teal-100 p-4 text-xs space-y-2 shadow-sm">
+            <div class="font-bold text-teal-800">การจัดสิ่งแวดล้อมที่บ้าน</div>
+            <p>• จัดบ้านโปร่ง โล่ง สะอาด ระบายอากาศได้ดี</p>
+            <p>• งดดอกไม้สดหรือสัตว์เลี้ยงใกล้เตียงนอนน้อง</p>
+          </div>
+          <div id="env-quiz-box"></div>
+        `;
+        renderTrueFalseGame(document.getElementById('env-quiz-box'), 'เกมถูก-ผิด สิ่งแวดล้อม', ENV_QUIZ, 'env');
+      } else {
+        content.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-100 p-4 text-xs space-y-2.5 shadow-sm">
+            <div class="font-bold text-amber-900">อาหารปลอดภัย (Diet)</div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <strong>✅ ควรทาน:</strong> อาหารปรุงสุกใหม่ ผลไม้เปลือกหนาที่ปอกเปลือกเอง น้ำต้มสุก/น้ำขวดมาตรฐาน
             </div>
-          ` : ''}
-
-          ${tab === 'info' ? `
-            <div class="space-y-2">
-              <div class="text-[11px] text-slate-500">กดที่รายการเพื่อดูชื่อ รูปภาพ วัตถุประสงค์ วิธีรับประทาน SE และการเก็บรักษา</div>
-              ${MED_KNOWLEDGE.map((m, idx) => `
-                <details class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm group">
-                  <summary class="font-bold text-xs text-slate-800 cursor-pointer flex items-center justify-between list-none">
-                    <span>ยาที่ ${idx + 1}: ${m.name}</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition"></i>
-                  </summary>
-                  <div class="pt-3 mt-2.5 border-t border-slate-100 text-xs space-y-1.5 text-slate-700">
-                    <div><span class="font-bold text-slate-900">วัตถุประสงค์:</span> ${m.purpose}</div>
-                    <div><span class="font-bold text-slate-900">วิธีรับประทาน:</span> ${m.how}</div>
-                    <div><span class="font-bold text-amber-700">ผลข้างเคียง (SE):</span> ${m.se}</div>
-                    <div><span class="font-bold text-slate-900">การเก็บรักษา:</span> ${m.storage}</div>
-                  </div>
-                </details>
-              `).join('')}
+            <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-900">
+              <strong>❌ ควรเลี่ยง:</strong> ของสุกๆ ดิบๆ ผักสดไม่ผ่านความร้อน ของหมักดอง อาหารวางนอกตู้เย็นนาน
             </div>
-          ` : ''}
-        </div>
-      `;
-
-      document.querySelectorAll('.mt-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.medTab = btn.dataset.mt;
-          saveState();
-          renderPatientShell();
-        });
-      });
-
-      document.querySelectorAll('.med-status-radio').forEach(r => {
-        r.addEventListener('change', () => {
-          const box = document.getElementById('med-problem-box');
-          if (box) box.classList.toggle('hidden', r.value !== 'ปัญหาในการกิน');
-        });
-      });
-
-      const form = document.getElementById('med-log-form');
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const st = document.querySelector('input[name="med_status"]:checked')?.value || 'รับประทานแล้ว';
-          const reason = st === 'ปัญหาในการกิน' ? (document.querySelector('input[name="med_reason"]:checked')?.value || '') : '';
-          p.status.M = st === 'รับประทานแล้ว' ? 'green' : 'yellow';
-          p.lastUpdated = nowTimeLabel();
-          p.latestMedLog = { status: st, reason, time: p.lastUpdated };
-          if (st !== 'รับประทานแล้ว') {
-            p.issue = `ยา: ${st}${reason ? ` (${reason})` : ''}`;
-          }
-          saveState();
-          syncToSheet({
-            action: 'log_meds',
-            patient_id: p.id,
-            time_slot: 'รวมทุกช่วงเวลา',
-            med_name: [...(p.meds?.morning||[]), ...(p.meds?.noon||[]), ...(p.meds?.evening||[])].join('; '),
-            status: st,
-            problem_reason: reason,
-          });
-          showToast(`บันทึกการกินยาแล้ว: ${st}`, st === 'รับประทานแล้ว' ? 'success' : 'warning');
-        });
+          </div>
+          <div id="diet-quiz-box"></div>
+        `;
+        renderTrueFalseGame(document.getElementById('diet-quiz-box'), 'เกมถูก-ผิด เรื่องอาหาร (Diet)', DIET_QUIZ, 'diet');
       }
-    }
-
-    function renderHealthCheck(container) {
-      document.getElementById('patient-header-sub').textContent = 'E/H • บันทึกสุขภาพและความพร้อม';
-      const p = getCurrentPatient();
-      const wellnessItems = [
-        { key: 'My sleep', icon: 'moon', desc: 'ประเมินคุณภาพการนอนหลับ' },
-        { key: 'My Energy', icon: 'zap', desc: 'ระดับพลังงานในวันนี้' },
-        { key: 'My feeling', icon: 'smile', desc: 'แบบประเมินความรู้สึก' },
-        { key: 'My Mindfulness', icon: 'flower-2', desc: 'การผ่อนคลายและสมาธิ' },
-        { key: 'My activity', icon: 'activity', desc: 'กิจกรรมประจำวันของน้อง' },
-        { key: 'Family support', icon: 'users', desc: 'ความพร้อมและกำลังใจครอบครัว' }
-      ];
-
-      container.innerHTML = `
-        <div class="fade-in space-y-4">
-          <!-- Section E Checklist (9 items from Page 7) -->
-          <form id="readiness-form" class="bg-white rounded-2xl border border-purple-100 p-4 space-y-3 shadow-sm">
-            <div class="text-xs font-bold text-purple-700">E • แบบประเมินความพร้อมในการดูแลที่บ้าน (ส่งเข้า Dashboard)</div>
-            <div class="space-y-2">
-              ${READINESS_QUESTIONS.map((q, idx) => `
-                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 last:border-0 last:pb-0">
-                  <span class="text-xs text-slate-700 leading-snug">${idx + 1}. ${q}</span>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <label class="cursor-pointer">
-                      <input type="radio" name="rq_${idx}" value="yes" ${idx < 8 ? 'checked' : ''} class="peer hidden" />
-                      <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-slate-200 peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500">มี</span>
-                    </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="rq_${idx}" value="no" ${idx === 8 ? 'checked' : ''} class="peer hidden" />
-                      <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-slate-200 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500">ไม่มี</span>
-                    </label>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow transition">
-              บันทึกแบบประเมินความพร้อม
-            </button>
-          </form>
-
-          <!-- Section H Wellness Cards -->
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-slate-800">H • บันทึกสุขภาพใจและกิจวัตรประจำวัน</div>
-            <div class="grid grid-cols-2 gap-2.5">
-              ${wellnessItems.map(w => `
-                <button data-well="${w.key}" class="well-btn bg-white hover:bg-purple-50 border border-slate-200 rounded-2xl p-3 text-left shadow-sm transition">
-                  <i data-lucide="${w.icon}" class="w-4 h-4 text-purple-600 mb-1.5"></i>
-                  <div class="text-xs font-bold text-slate-800">${w.key}</div>
-                  <div class="text-[10px] text-slate-500">${p.wellness?.[w.key] ? `บันทึกแล้ว: ${p.wellness[w.key]}` : w.desc}</div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('readiness-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        let missing = 0;
-        READINESS_QUESTIONS.forEach((_, idx) => {
-          const v = document.querySelector(`input[name="rq_${idx}"]:checked`)?.value;
-          if (idx < 8 && v === 'no') missing++;
-          if (idx === 8 && v === 'yes') missing++;
-        });
-        const eStatus = missing > 0 ? 'yellow' : 'green';
-        p.status.E = eStatus;
-        p.readiness = { missing, time: nowTimeLabel() };
-        p.lastUpdated = nowTimeLabel();
-        if (missing > 0) p.issue = `ประเมินความพร้อม (E): พบ ${missing} ประเด็นที่ต้องช่วยดูแล`;
-        saveState();
-        const ans = READINESS_QUESTIONS.map((_, idx) =>
-          document.querySelector(`input[name="rq_${idx}"]:checked`)?.value === 'yes' ? 'มี' : 'ไม่มี'
-        );
-        syncToSheet({ action: 'log_readiness', patient_id: p.id, answers: ans, computed_status: eStatus, issue: missing > 0 ? p.issue : '' });
-        showToast(missing > 0 ? `บันทึกแล้ว — มี ${missing} ประเด็นส่งให้พยาบาลช่วยติดตาม` : 'บันทึกความพร้อมเรียบร้อย (ปกติ)', missing > 0 ? 'warning' : 'success');
-      });
-
-      document.querySelectorAll('.well-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = btn.dataset.well;
-          openModal(key, `
-            <div class="space-y-3">
-              <div class="text-xs text-slate-600">เลือกระดับ${key === 'My feeling' ? 'ความรู้สึก' : 'คุณภาพ'}ของน้องในวันนี้</div>
-              <div class="grid grid-cols-3 gap-2">
-                ${['ดีมาก 😊', 'ปานกลาง 😐', 'ต้องดูแลเพิ่ม 😟'].map(opt => `
-                  <button data-opt="${opt}" class="well-save-opt py-2.5 px-2 rounded-xl border border-slate-200 hover:border-purple-500 text-xs font-semibold transition">${opt}</button>
-                `).join('')}
-              </div>
-            </div>
-          `);
-          document.querySelectorAll('.well-save-opt').forEach(ob => {
-            ob.addEventListener('click', () => {
-              p.wellness = p.wellness || {};
-              p.wellness[key] = ob.dataset.opt;
-              const wStatus = ob.dataset.opt.includes('ต้องดูแล') ? 'yellow' : 'green';
-              if (wStatus === 'yellow') p.status.H = 'yellow';
-              else if (p.status.H === 'grey') p.status.H = 'green';
-              saveState();
-              syncToSheet({ action: 'log_wellness', patient_id: p.id, key, value: ob.dataset.opt, status: wStatus });
-              closeModal();
-              showToast(`บันทึก ${key} แล้ว`, 'success');
-              renderPatientShell();
-            });
-          });
-        });
-      });
-    }
-
-    // =========================================================================
-    // 5. NURSE VIEWS (Dashboard & D/C Form)
-    // =========================================================================
-    function renderNurseShell() {
-      const dashBtn = document.getElementById('nurse-tab-dashboard');
-      const formBtn = document.getElementById('nurse-tab-form');
-      const isDash = state.nurseTab === 'dashboard';
-      dashBtn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${isDash ? 'bg-onco-500 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
-      formBtn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${!isDash ? 'bg-onco-500 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
-
-      const body = document.getElementById('nurse-view-body');
-      if (isDash) renderNurseDashboard(body);
-      else renderNurseForm(body);
       lucide.createIcons();
     }
 
-    function renderNurseDashboard(container) {
-      const counts = { total: state.patients.length, green: 0, yellow: 0, red: 0, grey: 0 };
-      state.patients.forEach(p => counts[getOverallStatus(p)]++);
-
-      const filtered = state.patients.filter(p => {
-        const matchFilter = state.dashboardFilter === 'all' || getOverallStatus(p) === state.dashboardFilter;
-        const matchSearch = !state.dashboardSearch || p.id.toLowerCase().includes(state.dashboardSearch.toLowerCase()) || p.issue.toLowerCase().includes(state.dashboardSearch.toLowerCase());
-        return matchFilter && matchSearch;
-      });
-
-      const dotHtml = (col) => `<span class="inline-block w-3.5 h-3.5 rounded-full dot-${col || 'grey'}" title="${col}"></span>`;
-
+    function renderQoL(container) {
+      document.getElementById('patient-header-sub').textContent = 'ประเมินคุณภาพชีวิต (QoL)';
       container.innerHTML = `
-        <div class="fade-in space-y-5">
-          <!-- Summary KPI Cards (Page 8) -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="text-xs text-slate-500">ผู้ป่วยในระบบติดตาม</div>
-              <div class="text-2xl font-bold text-slate-900 mt-1">${counts.total}</div>
-            </div>
-            <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4">
-              <div class="text-xs text-emerald-800 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-green"></span>ปกติ</div>
-              <div class="text-2xl font-bold text-emerald-700 mt-1">${counts.green}</div>
-            </div>
-            <div class="bg-amber-50 rounded-2xl border border-amber-200 p-4">
-              <div class="text-xs text-amber-800 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-yellow"></span>ต้องติดตามเพิ่ม</div>
-              <div class="text-2xl font-bold text-amber-700 mt-1">${counts.yellow}</div>
-            </div>
-            <div class="bg-red-50 rounded-2xl border border-red-200 p-4">
-              <div class="text-xs text-red-800 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-red"></span>อาการเร่งด่วน</div>
-              <div class="text-2xl font-bold text-red-700 mt-1">${counts.red}</div>
-            </div>
-            <div class="bg-slate-100 rounded-2xl border border-slate-200 p-4 col-span-2 sm:col-span-1">
-              <div class="text-xs text-slate-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-grey"></span>ไม่มีข้อมูลตามกำหนด</div>
-              <div class="text-2xl font-bold text-slate-700 mt-1">${counts.grey}</div>
-            </div>
+        <form id="qol-form" class="fade-in space-y-3.5">
+          <div class="bg-purple-50 border border-purple-100 rounded-2xl p-3.5 text-xs text-purple-900">
+            <div class="font-bold">แบบประเมินคุณภาพชีวิตผู้ป่วยเด็ก (แนวทาง PedsQL 4 ด้าน)</div>
+            <div class="text-[11px] text-purple-700 mt-0.5">คะแนนเต็ม 100 (ยิ่งสูงแปลว่าคุณภาพชีวิตยิ่งดี)</div>
           </div>
 
-          <!-- Filters & Search -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex flex-wrap gap-1.5">
+          ${QOL_ITEMS.map(item => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 shadow-sm">
+              <div class="text-[10px] font-bold text-purple-600">${item.domain}</div>
+              <div class="text-xs font-semibold text-slate-800">${item.q}</div>
+              <div class="grid grid-cols-5 gap-1 text-[10px] text-center">
                 ${[
-                  { id: 'all', label: 'ทั้งหมด' },
-                  { id: 'red', label: '🔴 เร่งด่วน' },
-                  { id: 'yellow', label: '🟡 ติดตามเพิ่ม' },
-                  { id: 'green', label: '🟢 ปกติ' },
-                  { id: 'grey', label: '⚪ ไม่มีข้อมูล' },
-                ].map(f => `
-                  <button data-flt="${f.id}" class="dash-flt px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.dashboardFilter === f.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                    ${f.label}
-                  </button>
+                  { v: 100, l: 'ตลอด' },
+                  { v: 75, l: 'บ่อย' },
+                  { v: 50, l: 'บางครั้ง' },
+                  { v: 25, l: 'นานๆ ครั้ง' },
+                  { v: 0, l: 'ไม่เลย' },
+                ].map((opt, idx) => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="qol_${item.id}" value="${opt.v}" ${idx === 1 ? 'checked' : ''} class="peer hidden" />
+                    <span class="block py-1.5 px-0.5 rounded-lg border border-slate-200 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 font-medium">${opt.l}</span>
+                  </label>
                 `).join('')}
               </div>
-              <div class="flex items-center gap-2 w-full sm:w-auto">
-                <input id="dash-search" type="text" placeholder="ค้นหารหัสผู้ป่วย หรืออาการ..." value="${state.dashboardSearch}"
-                  class="flex-1 sm:w-56 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-onco-500 outline-none" />
-                <button id="dash-sync-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap">
-                  ↻ ซิงก์ชีต
-                </button>
-              </div>
             </div>
+          `).join('')}
 
-            <!-- D-M-E-T-H-O-D Matrix Table -->
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs sm:text-sm border-collapse min-w-[680px]">
-                <thead>
-                  <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
-                    <th class="text-left py-2.5 px-3 font-bold">Patient ID</th>
-                    <th class="py-2.5 px-2 font-bold text-center">D</th>
-                    <th class="py-2.5 px-2 font-bold text-center">M</th>
-                    <th class="py-2.5 px-2 font-bold text-center">E</th>
-                    <th class="py-2.5 px-2 font-bold text-center">T</th>
-                    <th class="py-2.5 px-2 font-bold text-center">H</th>
-                    <th class="py-2.5 px-2 font-bold text-center">O</th>
-                    <th class="py-2.5 px-2 font-bold text-center">D</th>
-                    <th class="text-left py-2.5 px-3 font-bold">ประเด็นติดตาม</th>
-                    <th class="text-right py-2.5 px-3 font-bold">อัปเดต</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${filtered.map(p => `
-                    <tr data-pid="${p.id}" class="patient-row hover:bg-pink-50/40 cursor-pointer transition">
-                      <td class="py-3 px-3 font-bold text-slate-900">${p.id} <span class="block text-[10px] font-normal text-slate-400">${p.treatment}</span></td>
-                      <td class="py-3 px-2 text-center">${dotHtml(p.status.D1)}</td>
-                      <td class="py-3 px-2 text-center">${dotHtml(p.status.M)}</td>
-                      <td class="py-3 px-2 text-center">${dotHtml(p.status.E)}</td>
-                      <td class="py-3 px-2 text-center">${dotHtml(p.status.T)}</td>
-                      <td class="py-3 px-2 text-center">${dotHtml(p.status.H)}</td>
-                      <td class="py-3 px-2 text-center">${dotHtml(p.status.O)}</td>
-                      <td class="py-3 px-2 text-center">${dotHtml(p.status.D2)}</td>
-                      <td class="py-3 px-3 text-slate-700">${p.issue}</td>
-                      <td class="py-3 px-3 text-right text-[11px] text-slate-400 whitespace-nowrap">${p.lastUpdated}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow">
+            บันทึกคะแนนคุณภาพชีวิต (QoL)
+          </button>
+
+          <div id="qol-result" class="${state.lastQolScore !== null ? '' : 'hidden'}"></div>
+        </form>
+      `;
+
+      document.getElementById('qol-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const scores = QOL_ITEMS.map(item => Number(document.querySelector(`input[name="qol_${item.id}"]:checked`)?.value || 0));
+        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+        const status = avg >= 70 ? 'green' : (avg >= 50 ? 'yellow' : 'red');
+        state.lastQolScore = avg;
+        saveState();
+
+        syncToSheet({
+          action: 'log_qol',
+          patient_id: state.patientId,
+          physical: scores[0],
+          emotional: scores[1],
+          social: scores[2],
+          school: scores[3],
+          total_score: avg,
+          computed_status: status,
+        });
+
+        const info = getStatusBadgeInfo(status);
+        const el = document.getElementById('qol-result');
+        el.classList.remove('hidden');
+        el.innerHTML = `
+          <div class="rounded-2xl border p-4 text-center space-y-1 fade-in ${info.cls}">
+            <div class="text-xs font-semibold">คะแนน QoL เฉลี่ยของคุณ</div>
+            <div class="text-2xl font-bold">${avg} / 100</div>
+            <div class="text-xs font-bold">${info.label}</div>
+          </div>
+        `;
+        showToast(`บันทึกคะแนน QoL: ${avg}/100`, 'success');
+      });
+    }
+
+    function renderChatbot(container) {
+      document.getElementById('patient-header-sub').textContent = 'ผู้ช่วยตอบคำถาม (Chatbot)';
+      container.innerHTML = `
+        <div class="fade-in flex flex-col h-full space-y-3">
+          <div id="chat-log" class="flex-1 space-y-2.5 overflow-y-auto max-h-[380px] pr-1">
+            ${state.chatHistory.map(m => `
+              <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs whitespace-pre-line leading-relaxed ${
+                  m.role === 'user'
+                    ? 'bg-onco-500 text-white rounded-br-sm'
+                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-xs'
+                }">${m.text}</div>
+              </div>
+            `).join('')}
           </div>
 
-          <!-- Legend Table (Page 8) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm overflow-x-auto">
-            <h3 class="font-bold text-sm text-slate-800 mb-3">ความหมายของสถานะและแนวทางการดำเนินการของพยาบาล</h3>
-            <table class="w-full text-xs border-collapse min-w-[520px]">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
-                  <th class="text-left py-2 px-3">สถานะ</th>
-                  <th class="text-left py-2 px-3">ความหมาย</th>
-                  <th class="text-left py-2 px-3">การดำเนินการของพยาบาล</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr><td class="py-2 px-3 font-bold text-emerald-700">🟢 Green</td><td class="py-2 px-3">ไม่มีประเด็นเพิ่มเติมจากข้อมูลล่าสุด</td><td class="py-2 px-3">ติดตามตามแผน</td></tr>
-                <tr><td class="py-2 px-3 font-bold text-amber-700">🟡 Yellow</td><td class="py-2 px-3">พบปัญหาที่ควรได้รับการประเมินเพิ่มเติม</td><td class="py-2 px-3">ติดต่อประเมินและให้คำปรึกษาตามกรอบเวลาของหน่วยงาน</td></tr>
-                <tr><td class="py-2 px-3 font-bold text-red-700">🔴 Red</td><td class="py-2 px-3">พบข้อมูลที่เข้าเกณฑ์เร่งด่วน</td><td class="py-2 px-3">ดำเนินการตามระบบฉุกเฉินที่หน่วยงานรับรอง</td></tr>
-                <tr><td class="py-2 px-3 font-bold text-slate-600">⚪ Grey</td><td class="py-2 px-3">ไม่มีข้อมูลหรือข้อมูลไม่ครบ</td><td class="py-2 px-3">ตรวจสอบสาเหตุและติดตามตามระดับความเสี่ยง</td></tr>
-              </tbody>
-            </table>
+          <div class="pt-2 border-t border-slate-200 space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-500">กดเลือกคำถามที่พบบ่อย:</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${CHATBOT_TOPICS.map((t, idx) => `
+                <button data-cidx="${idx}" class="chat-q-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-onco-50 text-[11px] font-semibold text-onco-700 transition">
+                  ${t.q}
+                </button>
+              `).join('')}
+            </div>
           </div>
         </div>
       `;
 
-      document.querySelectorAll('.dash-flt').forEach(btn => {
+      const logEl = document.getElementById('chat-log');
+      logEl.scrollTop = logEl.scrollHeight;
+
+      document.querySelectorAll('.chat-q-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.dashboardFilter = btn.dataset.flt;
+          const item = CHATBOT_TOPICS[Number(btn.dataset.cidx)];
+          state.chatHistory.push({ role: 'user', text: item.q });
+          state.chatHistory.push({ role: 'bot', text: item.a });
           saveState();
-          renderNurseShell();
-        });
-      });
-
-      document.getElementById('dash-search').addEventListener('input', (e) => {
-        state.dashboardSearch = e.target.value;
-        renderNurseDashboard(container);
-        document.getElementById('dash-search').focus();
-      });
-      document.getElementById('dash-sync-btn').addEventListener('click', () => {
-        fetchPatientsFromSheet(false);
-      });
-
-      document.querySelectorAll('.patient-row').forEach(row => {
-        row.addEventListener('click', () => {
-          const p = state.patients.find(x => x.id === row.dataset.pid);
-          if (!p) return;
-          openModal(`รายละเอียดผู้ป่วย ${p.id}`, `
-            <div class="space-y-3 text-xs">
-              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
-                <div><span class="text-slate-400">การรักษา:</span> <strong class="text-slate-800">${p.treatment}</strong></div>
-                <div><span class="text-slate-400">แพ้ยา:</span> <strong class="text-red-600">${p.allergy || 'ไม่มี'}</strong></div>
-              </div>
-              <div>
-                <div class="font-bold text-slate-800 mb-1">ประเด็นติดตามล่าสุด (${p.lastUpdated})</div>
-                <div class="p-3 rounded-xl bg-onco-50 text-slate-800">${p.issue}</div>
-              </div>
-              ${p.latestSymptom ? `
-                <div>
-                  <div class="font-bold text-slate-800 mb-1">ผลประเมินอาการ</div>
-                  <div class="p-2.5 rounded-xl border border-slate-200">Pain Score: ${p.latestSymptom.painScore}/10 • ${p.latestSymptom.note}</div>
-                </div>
-              ` : ''}
-              ${p.latestMedLog ? `
-                <div>
-                  <div class="font-bold text-slate-800 mb-1">สถานะการกินยา</div>
-                  <div class="p-2.5 rounded-xl border border-slate-200">${p.latestMedLog.status} ${p.latestMedLog.reason ? `(${p.latestMedLog.reason})` : ''}</div>
-                </div>
-              ` : ''}
-              <div>
-                <div class="font-bold text-slate-800 mb-1">วันนัดหมาย</div>
-                ${(p.appointments || []).map(a => `<div class="p-2 rounded-lg bg-slate-50 mb-1"><strong>${a.date}</strong> — ${a.activity}</div>`).join('') || '<div class="text-slate-400">ไม่มีนัดหมาย</div>'}
-              </div>
-              <button id="modal-switch-patient" class="w-full py-2.5 rounded-xl bg-onco-500 text-white font-bold text-xs">
-                เปิดทดสอบมุมมองผู้ป่วยรหัส ${p.id}
-              </button>
-            </div>
-          `);
-          document.getElementById('modal-switch-patient').addEventListener('click', () => {
-            state.currentPatientId = p.id;
-            state.patientRoute = 'home';
-            state.mode = 'patient';
-            saveState();
-            closeModal();
-            renderApp();
-          });
+          render();
         });
       });
     }
 
-    function renderNurseForm(container) {
-      container.innerHTML = `
-        <form id="nurse-dc-form" class="fade-in bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5 max-w-3xl">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">แบบฟอร์มพยาบาลกรอกข้อมูลผู้ป่วยก่อนจำหน่าย (D/C)</h2>
-            <p class="text-xs text-slate-500">ข้อมูลที่บันทึกจะแสดงในหน้าระบบผู้ป่วยทันทีเมื่อผู้ป่วยล็อกอินด้วยรหัสประจำตัวนี้</p>
-          </div>
+    const VALID_ROUTES = ['home', 'learn', 'chemo', 'symptoms', 'self-care', 'qol', 'chatbot'];
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">1. รหัสประจำตัวผู้ป่วย *</label>
-              <input id="nf-id" type="text" required placeholder="เช่น T099" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold uppercase focus:border-onco-500 outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">2. การรักษา</label>
-              <select id="nf-treatment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-onco-500 outline-none bg-white">
-                <option value="Chemo">Chemo</option>
-                <option value="HSCT">HSCT</option>
-                <option value="CAR-T cell">CAR-T cell</option>
-                <option value="อื่นๆ">อื่นๆ (ระบุเพิ่มเติม)</option>
-              </select>
-              <input id="nf-treatment-other" type="text" placeholder="ระบุการรักษาอื่นๆ" class="hidden mt-2 w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <div class="text-xs font-bold text-slate-700">3. รายการยา (ใส่ทุกอย่างพร้อมกันได้ แต่ต้องเขียนทีละบรรทัด)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[11px] font-semibold text-onco-600 mb-1">เช้า</label>
-                <textarea id="nf-med-m" rows="4" placeholder="Vitamin D 20000 IU&#10;Co-trimoxazole 1 เม็ด" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:border-onco-500 outline-none"></textarea>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-amber-600 mb-1">กลางวัน</label>
-                <textarea id="nf-med-n" rows="4" placeholder="เว้นว่างได้หากไม่มียา" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:border-onco-500 outline-none"></textarea>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-indigo-600 mb-1">เย็น</label>
-                <textarea id="nf-med-e" rows="4" placeholder="Ondansetron (เมื่อคลื่นไส้)" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:border-onco-500 outline-none"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">4. แพ้ยา (พร้อมระบุอาการแพ้ถ้ามี)</label>
-            <input id="nf-allergy" type="text" placeholder="เช่น Penicillin — ผื่นลมพิษ หรือระบุว่า ไม่มี" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-onco-500 outline-none" />
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-slate-700">5. นัดหมาย</label>
-              <button type="button" id="nf-add-appt" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-onco-50 text-onco-600 hover:bg-onco-100 text-xs font-bold">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มวันนัด
-              </button>
-            </div>
-            <div id="nf-appts-wrap" class="space-y-2">
-              <div class="appt-row grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="date" class="appt-date px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-                <input type="text" placeholder="ทำอะไร เช่น OPD 29 เจาะเลือด" class="appt-act sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-onco-500 to-pink-500 hover:from-onco-600 hover:to-pink-600 text-white font-bold text-sm shadow-md transition">
-            บันทึกข้อมูลผู้ป่วยเข้าสู่ระบบ
-          </button>
-        </form>
-      `;
-
-      document.getElementById('nf-treatment').addEventListener('change', (e) => {
-        document.getElementById('nf-treatment-other').classList.toggle('hidden', e.target.value !== 'อื่นๆ');
-      });
-
-      document.getElementById('nf-add-appt').addEventListener('click', () => {
-        const wrap = document.getElementById('nf-appts-wrap');
-        const row = document.createElement('div');
-        row.className = 'appt-row grid grid-cols-1 sm:grid-cols-3 gap-2';
-        row.innerHTML = `
-          <input type="date" class="appt-date px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-          <input type="text" placeholder="ทำอะไร เช่น ติดตามอาการ" class="appt-act sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-        `;
-        wrap.appendChild(row);
-      });
-
-      document.getElementById('nurse-dc-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('nf-id').value.trim().toUpperCase();
-        const trSel = document.getElementById('nf-treatment').value;
-        const treatment = trSel === 'อื่นๆ' ? (document.getElementById('nf-treatment-other').value.trim() || 'อื่นๆ') : trSel;
-        const parseLines = (txt) => txt.split('\n').map(l => l.trim()).filter(Boolean);
-        const meds = {
-          morning: parseLines(document.getElementById('nf-med-m').value),
-          noon: parseLines(document.getElementById('nf-med-n').value),
-          evening: parseLines(document.getElementById('nf-med-e').value),
-          bedtime: []
-        };
-        const allergy = document.getElementById('nf-allergy').value.trim() || 'ไม่มี';
-        const appointments = [];
-        document.querySelectorAll('.appt-row').forEach(r => {
-          const dt = r.querySelector('.appt-date').value;
-          const act = r.querySelector('.appt-act').value.trim();
-          if (dt || act) appointments.push({ date: dt || 'รอระบุวัน', activity: act || 'นัดติดตามอาการ' });
-        });
-
-        const existingIdx = state.patients.findIndex(p => p.id === id);
-        const record = {
-          id, treatment, allergy, meds, appointments,
-          status: { D1: 'green', M: 'grey', E: 'grey', T: 'grey', H: 'grey', O: 'grey', D2: 'grey' },
-          issue: 'ลงทะเบียนใหม่ — รอผู้ป่วยรายงานอาการ',
-          lastUpdated: nowTimeLabel(),
-          latestSymptom: null, latestMedLog: null, readiness: null, wellness: {}
-        };
-        if (existingIdx >= 0) {
-          state.patients[existingIdx] = { ...state.patients[existingIdx], id, treatment, allergy, meds, appointments, lastUpdated: nowTimeLabel() };
-        } else {
-          state.patients.unshift(record);
-        }
-        state.nurseTab = 'dashboard';
-        saveState();
-        syncToSheet({ action: 'upsert_patient', ...record });
-        showToast(`บันทึกข้อมูลรหัส ${id} เรียบร้อยแล้ว`, 'success');
-        renderNurseShell();
-      });
+    function getRequestedRouteFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qPage = (params.get('page') || '').trim().toLowerCase();
+        const hPage = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+        const candidate = VALID_ROUTES.includes(qPage) ? qPage : (VALID_ROUTES.includes(hPage) ? hPage : '');
+        return candidate || null;
+      } catch (e) {
+        return null;
+      }
     }
 
-    // =========================================================================
-    // 6. MAIN RENDER
-    // =========================================================================
-    function renderApp() {
-      const pBtn = document.getElementById('mode-patient-btn');
-      const nBtn = document.getElementById('mode-nurse-btn');
-      const isPatient = state.mode === 'patient';
-
-      pBtn.className = `px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${isPatient ? 'bg-white text-onco-600 shadow-sm' : 'text-slate-600'}`;
-      nBtn.className = `px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${!isPatient ? 'bg-white text-onco-600 shadow-sm' : 'text-slate-600'}`;
-
-      document.getElementById('patient-shell').classList.toggle('hidden', !isPatient);
-      document.getElementById('nurse-shell').classList.toggle('hidden', isPatient);
-
-      if (isPatient) renderPatientShell();
-      else renderNurseShell();
+    function applyDeepLink() {
+      const target = getRequestedRouteFromUrl();
+      if (!target) return;
+      if (state.patientId) {
+        state.patientRoute = target;
+        state.pendingRoute = null;
+      } else {
+        state.pendingRoute = target;
+        state.patientRoute = 'login';
+      }
+      saveState();
     }
+
+    window.addEventListener('hashchange', () => {
+      applyDeepLink();
+      render();
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
-      renderApp();
+      applyDeepLink();
+      render();
       updateSheetDot();
-      if (getSheetUrl()) fetchPatientsFromSheet(true);
     });
   </script>
 </body>
