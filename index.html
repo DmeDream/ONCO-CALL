@@ -117,24 +117,28 @@
       <div id="patient-view-body" class="flex-1 p-4 bg-slate-50/50 overflow-y-auto"></div>
 
       <!-- Bottom Quick Nav -->
-      <nav id="patient-bottom-nav" class="hidden bg-white border-t border-slate-200 px-1.5 py-2 flex items-center justify-around">
-        <button data-route="home" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
+      <nav id="patient-bottom-nav" class="hidden bg-white border-t border-slate-200 px-1 py-2 flex items-center justify-between">
+        <button data-route="home" class="pnav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[10px] font-medium text-slate-500 whitespace-nowrap">
           <i data-lucide="home" class="w-4 h-4"></i>
           <span>หน้าหลัก</span>
         </button>
-        <button data-route="symptoms" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
+        <button data-route="symptoms" class="pnav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[10px] font-medium text-slate-500 whitespace-nowrap">
           <i data-lucide="clipboard-check" class="w-4 h-4"></i>
           <span>ประเมิน</span>
         </button>
-        <button data-route="chemo" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
+        <button data-route="chemo" class="pnav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[10px] font-medium text-slate-500 whitespace-nowrap">
           <i data-lucide="flask-conical" class="w-4 h-4"></i>
           <span>ยาเคมี</span>
         </button>
-        <button data-route="chatbot" class="pnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium text-slate-500">
-          <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
-          <span>ถาม-ตอบ</span>
+        <button data-route="self-care" class="pnav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[10px] font-medium text-slate-500 whitespace-nowrap">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>ดูแลตัวเอง</span>
         </button>
-        <a href="tel:053935885" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold text-red-600">
+        <button data-route="health" class="pnav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[10px] font-medium text-slate-500 whitespace-nowrap">
+          <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+          <span>สุขภาพ</span>
+        </button>
+        <a href="tel:053935885" class="flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[10px] font-bold text-red-600 whitespace-nowrap">
           <i data-lucide="phone-call" class="w-4 h-4"></i>
           <span>ฉุกเฉิน</span>
         </a>
@@ -162,7 +166,7 @@
     const STORAGE_KEY = 'onco_call_v3_patient_state';
     const SHEET_URL_KEY = 'onco_call_apps_script_url';
     // วาง Web App URL (/exec) จาก Google Apps Script ตรงนี้ก่อนอัปขึ้น GitHub Pages
-    const APPS_SCRIPT_URL = '';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGDkwJwSIs_6mNqi_bI3pPtsENk4AHU95AYfXFl0PM11oelqWOHYpFf0HmPfagGp3UMg/exec';
 
     function getSheetUrl() {
       if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://')) return APPS_SCRIPT_URL.trim();
@@ -372,11 +376,23 @@
       { q: 'ควรวางแจกันดอกไม้สดไว้ข้างเตียงนอนน้องเพื่อให้ห้องสดชื่น', answer: false, explain: 'ควรหลีกเลี่ยงดอกไม้สด/ดินปลูกต้นไม้ใกล้เตียง เพราะอาจมีเชื้อราปนเปื้อน' }
     ];
 
+    const READINESS_QUESTIONS = [
+      'มีผู้ดูแลหลักที่สามารถดูแลเด็กได้',
+      'มีผู้ดูแลสำรองเมื่อจำเป็น',
+      'มีอุปกรณ์วัดอุณหภูมิและสามารถใช้งานได้',
+      'มีสถานที่จัดเก็บยาที่เหมาะสม',
+      'สามารถจัดเตรียมอาหารอย่างปลอดภัย',
+      'มีช่องทางติดต่อโรงพยาบาล',
+      'สามารถเดินทางมาโรงพยาบาลเมื่อเกิดเหตุฉุกเฉิน',
+      'ทราบสถานพยาบาลใกล้บ้าน',
+      'มีข้อจำกัดด้านค่าใช้จ่ายที่ต้องการความช่วยเหลือหรือไม่'
+    ];
+
     // =========================================================================
     // 3. STATE MANAGEMENT
     // =========================================================================
     const DEFAULT_STATE = {
-      patientRoute: 'login', // login | home | learn | chemo | symptoms | self-care | qol | chatbot
+      patientRoute: 'login', // login | home | learn | chemo | symptoms | self-care | health
       pendingRoute: null,
       patientId: null,
       diseaseId: 'leukemia',
@@ -385,10 +401,7 @@
       lastUpdated: null,
       selfCareTab: 'hygiene', // hygiene | env | diet
       quizDone: {}, // { leukemia: true, diet: true, env: true }
-      chatHistory: [
-        { role: 'bot', text: 'สวัสดีครับ! ผมเป็นผู้ช่วยตอบคำถามเบื้องต้น ONCO CALL (Rule-based) กดเลือกหัวข้อที่อยากรู้ด้านล่างได้เลยครับ' }
-      ],
-      lastQolScore: null,
+      lastReadiness: null,
       lastSymptomSummary: null,
     };
 
@@ -466,7 +479,7 @@
         <div class="space-y-3 text-xs">
           <div class="p-3 rounded-xl ${current ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'} border">
             <div class="font-bold mb-0.5">${current ? '🟢 เชื่อมต่อ Google Sheet แล้ว' : '⚪ โหมดเก็บข้อมูลในเครื่อง (ยังไม่ได้ใส่ URL)'}</div>
-            <div>วาง Web App URL (/exec) จาก Google Apps Script เพื่อให้ผลประเมินและ QoL ส่งขึ้นชีตอัตโนมัติ</div>
+            <div>วาง Web App URL (/exec) จาก Google Apps Script เพื่อให้ผลประเมินอาการและความพร้อมส่งขึ้นชีตอัตโนมัติ</div>
           </div>
           <input id="sheet-url-input" type="url" value="${current}" placeholder="https://script.google.com/macros/s/.../exec"
             class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-onco-500 outline-none" />
@@ -569,8 +582,7 @@
       else if (route === 'chemo') renderChemo(body);
       else if (route === 'symptoms') renderSymptoms(body);
       else if (route === 'self-care') renderSelfCare(body);
-      else if (route === 'qol') renderQoL(body);
-      else if (route === 'chatbot') renderChatbot(body);
+      else if (route === 'health' || route === 'qol') renderHealth(body);
 
       lucide.createIcons();
     }
@@ -697,20 +709,14 @@
               <div class="text-xs font-bold text-slate-800">ดูแลตัวเองที่บ้าน</div>
             </button>
 
-            <button data-route="qol" class="home-tile bg-gradient-to-br from-softblue-50 to-purple-50 border border-purple-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
-              <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-2">
-                <i data-lucide="smile-plus" class="w-5 h-5"></i>
+            <button data-route="health" class="home-tile col-span-2 flex items-center gap-3.5 bg-gradient-to-br from-softblue-50 to-pink-50 border border-pink-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
+              <div class="w-10 h-10 shrink-0 rounded-xl bg-pink-500/10 text-pink-600 flex items-center justify-center">
+                <i data-lucide="heart-pulse" class="w-5 h-5"></i>
               </div>
-              <div class="text-[10px] font-bold text-purple-600">แนวทาง PedsQL</div>
-              <div class="text-xs font-bold text-slate-800">คุณภาพชีวิต (QoL)</div>
-            </button>
-
-            <button data-route="chatbot" class="home-tile bg-gradient-to-br from-softblue-50 to-sky-50 border border-sky-100 rounded-2xl p-3.5 text-left shadow-sm active:scale-[0.98] transition">
-              <div class="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center mb-2">
-                <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+              <div>
+                <div class="text-[10px] font-bold text-pink-600">แบบประเมินความพร้อมดูแลที่บ้าน (E)</div>
+                <div class="text-xs font-bold text-slate-800">สุขภาพ</div>
               </div>
-              <div class="text-[10px] font-bold text-sky-600">Chatbot</div>
-              <div class="text-xs font-bold text-slate-800">ถาม-ตอบด่วน</div>
             </button>
           </div>
 
@@ -1074,121 +1080,94 @@
       lucide.createIcons();
     }
 
-    function renderQoL(container) {
-      document.getElementById('patient-header-sub').textContent = 'ประเมินคุณภาพชีวิต (QoL)';
+    function renderHealth(container) {
+      document.getElementById('patient-header-sub').textContent = 'ประเมินความพร้อมในการดูแลที่บ้าน';
+      const last = state.lastReadiness;
+      const lastInfo = last ? getStatusBadgeInfo(last.status) : null;
+
       container.innerHTML = `
-        <form id="qol-form" class="fade-in space-y-3.5">
-          <div class="bg-purple-50 border border-purple-100 rounded-2xl p-3.5 text-xs text-purple-900">
-            <div class="font-bold">แบบประเมินคุณภาพชีวิตผู้ป่วยเด็ก (แนวทาง PedsQL 4 ด้าน)</div>
-            <div class="text-[11px] text-purple-700 mt-0.5">คะแนนเต็ม 100 (ยิ่งสูงแปลว่าคุณภาพชีวิตยิ่งดี)</div>
-          </div>
-
-          ${QOL_ITEMS.map(item => `
-            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 shadow-sm">
-              <div class="text-[10px] font-bold text-purple-600">${item.domain}</div>
-              <div class="text-xs font-semibold text-slate-800">${item.q}</div>
-              <div class="grid grid-cols-5 gap-1 text-[10px] text-center">
-                ${[
-                  { v: 100, l: 'ตลอด' },
-                  { v: 75, l: 'บ่อย' },
-                  { v: 50, l: 'บางครั้ง' },
-                  { v: 25, l: 'นานๆ ครั้ง' },
-                  { v: 0, l: 'ไม่เลย' },
-                ].map((opt, idx) => `
-                  <label class="cursor-pointer">
-                    <input type="radio" name="qol_${item.id}" value="${opt.v}" ${idx === 1 ? 'checked' : ''} class="peer hidden" />
-                    <span class="block py-1.5 px-0.5 rounded-lg border border-slate-200 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 font-medium">${opt.l}</span>
-                  </label>
-                `).join('')}
-              </div>
-            </div>
-          `).join('')}
-
-          <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow">
-            บันทึกคะแนนคุณภาพชีวิต (QoL)
-          </button>
-
-          <div id="qol-result" class="${state.lastQolScore !== null ? '' : 'hidden'}"></div>
-        </form>
-      `;
-
-      document.getElementById('qol-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const scores = QOL_ITEMS.map(item => Number(document.querySelector(`input[name="qol_${item.id}"]:checked`)?.value || 0));
-        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-        const status = avg >= 70 ? 'green' : (avg >= 50 ? 'yellow' : 'red');
-        state.lastQolScore = avg;
-        saveState();
-
-        syncToSheet({
-          action: 'log_qol',
-          patient_id: state.patientId,
-          physical: scores[0],
-          emotional: scores[1],
-          social: scores[2],
-          school: scores[3],
-          total_score: avg,
-          computed_status: status,
-        });
-
-        const info = getStatusBadgeInfo(status);
-        const el = document.getElementById('qol-result');
-        el.classList.remove('hidden');
-        el.innerHTML = `
-          <div class="rounded-2xl border p-4 text-center space-y-1 fade-in ${info.cls}">
-            <div class="text-xs font-semibold">คะแนน QoL เฉลี่ยของคุณ</div>
-            <div class="text-2xl font-bold">${avg} / 100</div>
-            <div class="text-xs font-bold">${info.label}</div>
-          </div>
-        `;
-        showToast(`บันทึกคะแนน QoL: ${avg}/100`, 'success');
-      });
-    }
-
-    function renderChatbot(container) {
-      document.getElementById('patient-header-sub').textContent = 'ผู้ช่วยตอบคำถาม (Chatbot)';
-      container.innerHTML = `
-        <div class="fade-in flex flex-col h-full space-y-3">
-          <div id="chat-log" class="flex-1 space-y-2.5 overflow-y-auto max-h-[380px] pr-1">
-            ${state.chatHistory.map(m => `
-              <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
-                <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs whitespace-pre-line leading-relaxed ${
-                  m.role === 'user'
-                    ? 'bg-onco-500 text-white rounded-br-sm'
-                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-xs'
-                }">${m.text}</div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="pt-2 border-t border-slate-200 space-y-1.5">
-            <div class="text-[10px] font-bold text-slate-500">กดเลือกคำถามที่พบบ่อย:</div>
-            <div class="flex flex-wrap gap-1.5">
-              ${CHATBOT_TOPICS.map((t, idx) => `
-                <button data-cidx="${idx}" class="chat-q-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-onco-50 text-[11px] font-semibold text-onco-700 transition">
-                  ${t.q}
-                </button>
+        <div class="fade-in space-y-4">
+          <form id="readiness-form" class="bg-white rounded-2xl border border-purple-100 p-4 space-y-3 shadow-sm">
+            <div class="text-xs font-bold text-purple-700">E • แบบประเมินความพร้อมในการดูแลที่บ้าน (ส่งเข้า Dashboard)</div>
+            <div class="space-y-2">
+              ${READINESS_QUESTIONS.map((q, idx) => `
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 last:border-0 last:pb-0">
+                  <span class="text-xs text-slate-700 leading-snug">${idx + 1}. ${q}</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="rq_${idx}" value="yes" ${idx < 8 ? 'checked' : ''} class="peer hidden" />
+                      <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-slate-200 peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500">มี</span>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="rq_${idx}" value="no" ${idx === 8 ? 'checked' : ''} class="peer hidden" />
+                      <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-slate-200 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500">ไม่มี</span>
+                    </label>
+                  </div>
+                </div>
               `).join('')}
             </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow transition">
+              บันทึกแบบประเมินความพร้อม
+            </button>
+          </form>
+
+          <div id="readiness-result" class="${last ? '' : 'hidden'}">
+            ${last ? `
+              <div class="rounded-2xl border p-4 text-center space-y-1 ${lastInfo.cls}">
+                <div class="text-xs font-semibold">ผลประเมินความพร้อมล่าสุด (${last.time})</div>
+                <div class="text-sm font-bold">${lastInfo.label}</div>
+                <div class="text-[11px]">${last.missing > 0 ? `พบ ${last.missing} ประเด็นที่ทีมพยาบาลควรติดตามเพิ่มเติม` : 'ความพร้อมในการดูแลที่บ้านครบถ้วน'}</div>
+              </div>
+            ` : ''}
           </div>
         </div>
       `;
 
-      const logEl = document.getElementById('chat-log');
-      logEl.scrollTop = logEl.scrollHeight;
-
-      document.querySelectorAll('.chat-q-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = CHATBOT_TOPICS[Number(btn.dataset.cidx)];
-          state.chatHistory.push({ role: 'user', text: item.q });
-          state.chatHistory.push({ role: 'bot', text: item.a });
-          saveState();
-          render();
+      document.getElementById('readiness-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        let missing = 0;
+        const answers = READINESS_QUESTIONS.map((_, idx) => {
+          const val = document.querySelector(`input[name="rq_${idx}"]:checked`)?.value || 'no';
+          if (idx < 8 && val === 'no') missing++;
+          if (idx === 8 && val === 'yes') missing++;
+          return val === 'yes' ? 'มี' : 'ไม่มี';
         });
+
+        const eStatus = missing > 0 ? 'yellow' : 'green';
+        const timeText = nowLabel();
+        const issue = missing > 0 ? `ประเมินความพร้อม (E): พบ ${missing} ประเด็นที่ต้องช่วยดูแล` : '';
+
+        state.lastReadiness = { missing, status: eStatus, time: timeText };
+        state.overallStatus = eStatus;
+        state.lastUpdated = timeText;
+        saveState();
+
+        syncToSheet({
+          action: 'log_readiness',
+          patient_id: state.patientId,
+          answers,
+          computed_status: eStatus,
+          issue,
+        });
+
+        const info = getStatusBadgeInfo(eStatus);
+        const el = document.getElementById('readiness-result');
+        el.classList.remove('hidden');
+        el.innerHTML = `
+          <div class="rounded-2xl border p-4 text-center space-y-1 fade-in ${info.cls}">
+            <div class="text-xs font-semibold">ผลประเมินความพร้อมล่าสุด (${timeText})</div>
+            <div class="text-sm font-bold">${info.label}</div>
+            <div class="text-[11px]">${missing > 0 ? `พบ ${missing} ประเด็นที่ทีมพยาบาลควรติดตามเพิ่มเติม` : 'ความพร้อมในการดูแลที่บ้านครบถ้วน'}</div>
+          </div>
+        `;
+        showToast(
+          missing > 0 ? `บันทึกแล้ว — พบ ${missing} ประเด็นให้พยาบาลช่วยติดตาม` : 'บันทึกความพร้อมเรียบร้อย (ประเมินผ่าน)',
+          missing > 0 ? 'warning' : 'success'
+        );
       });
     }
 
-    const VALID_ROUTES = ['home', 'learn', 'chemo', 'symptoms', 'self-care', 'qol', 'chatbot'];
+    const VALID_ROUTES = ['home', 'learn', 'chemo', 'symptoms', 'self-care', 'health', 'qol'];
 
     function getRequestedRouteFromUrl() {
       try {
@@ -1196,6 +1175,7 @@
         const qPage = (params.get('page') || '').trim().toLowerCase();
         const hPage = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
         const candidate = VALID_ROUTES.includes(qPage) ? qPage : (VALID_ROUTES.includes(hPage) ? hPage : '');
+        if (candidate === 'qol') return 'health';
         return candidate || null;
       } catch (e) {
         return null;
